@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roster — Minimal TIC WorkSpace — Team Shift Scheduler</title>
+  <title>TICTS — TIC Team Work Shifts</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -49,8 +49,8 @@
           <i data-lucide="calendar-clock" class="w-4 h-4"></i>
         </div>
         <div>
-          <h1 class="text-base font-semibold tracking-tight text-slate-900 leading-none">Roster</h1>
-          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">TIC WorkSpace — Team Shift Schedule</p>
+          <h1 class="text-base font-semibold tracking-tight text-slate-900 leading-none">TICTS</h1>
+          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">TIC Team Work Shifts</p>
         </div>
       </div>
 
@@ -390,7 +390,7 @@
 
   <script>
     /**
-     * Roster — Minimal TIC WorkSpace — Team Shift Scheduler
+     * Roster — Minimal TIC Team Work Shiftsr
      * Self-contained state, date utilities, rendering, and export logic.
      */
     (function () {
@@ -1297,7 +1297,7 @@
         document.getElementById('btn-export-json').addEventListener('click', () => {
           exportMenu.classList.add('hidden');
           const blob = new Blob([JSON.stringify({members: state.members, shifts: state.shifts}, null, 2)], {type:'application/json'});
-          const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='tic-roster-backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ticts-backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
           showToast('Backup downloaded — share this file with the team.', 'success');
         });
         document.getElementById('btn-import-json').addEventListener('click', () => { exportMenu.classList.add('hidden'); document.getElementById('import-file').click(); });
