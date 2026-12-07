@@ -94,15 +94,20 @@
 
   <!-- EVERYONE -->
   <section id="view-everyone" class="hidden">
-    <div class="flex items-center gap-2 mb-3 flex-wrap">
-      <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
-        <button type="button" id="cal-mode-grid" class="px-3 py-1.5 text-xs font-bold rounded-md">🗓 Calendar Grid — like Google Calendar</button>
-        <button type="button" id="cal-mode-cards" class="px-3 py-1.5 text-xs font-bold rounded-md">▦ Day Cards</button>
+    <div class="flex flex-col lg:flex-row gap-4 items-start">
+      <aside id="cal-sidebar" class="w-full lg:w-64 shrink-0 card p-4 lg:sticky lg:top-24"></aside>
+      <div class="flex-1 min-w-0 w-full">
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+            <button type="button" id="cal-mode-grid" class="px-3 py-1.5 text-xs font-bold rounded-md">🗓 Calendar Grid — like Google Calendar</button>
+            <button type="button" id="cal-mode-cards" class="px-3 py-1.5 text-xs font-bold rounded-md">▦ Day Cards</button>
+          </div>
+          <span class="text-[11px] text-slate-400">Click an empty slot to add · click a block to edit · <b>drag to move, drag edges to stretch</b> · untick a person in the sidebar to hide them</span>
+          <span id="member-legend" class="flex flex-wrap gap-2 ml-auto"></span>
+        </div>
+        <div id="everyone-grid"></div>
       </div>
-      <span class="text-[11px] text-slate-400">Time runs down the side · a shift's block is as tall as its hours · click an empty time slot to add · click a block to edit · <b>drag a block to move it, drag its top/bottom edge to stretch it</b></span>
-      <span id="member-legend" class="flex flex-wrap gap-2 ml-auto"></span>
     </div>
-    <div id="everyone-grid"></div>
   </section>
 
   <!-- INDIVIDUAL -->
@@ -329,11 +334,10 @@ const SOLID=['#334155','#0369a1','#047857','#b45309','#4338ca','#be123c'];
 const HOUR_PX=54;
 function mins(t){const[a,b]=t.split(':').map(Number);return a*60+b}
 function timeGridHTML(days, shifts, single){
-  let startHour=8, endHour=19;
+  let startHour=7, endHour=21;
   if(shifts.length){
     const lo=Math.min(...shifts.map(s=>mins(s.start))), hi=Math.max(...shifts.map(s=>s.end<=s.start?mins(s.end)+1440:mins(s.end)));
-    startHour=Math.max(0,Math.floor(lo/60)-1); endHour=Math.min(24,Math.ceil(hi/60)+1);
-    if(endHour-startHour<6)endHour=Math.min(24,startHour+6);
+    startHour=Math.max(0,Math.min(7,Math.floor(lo/60)-1)); endHour=Math.min(24,Math.max(21,Math.ceil(hi/60)+1));
   }
   const totalH=(endHour-startHour)*HOUR_PX;
   const todayIso=iso(new Date());
@@ -441,8 +445,53 @@ function bindGrid(root){
   });
 }
 
+function renderSidebar(){
+  const el=document.getElementById('cal-sidebar');if(!el)return;
+  if(!state.hidden)state.hidden=new Set();
+  const base=new Date(state.weekStart.getFullYear(),state.weekStart.getMonth(),1);
+  const monthName=base.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const firstDow=(base.getDay()+6)%7; // Mon=0
+  const daysInMonth=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  const daysInPrev=new Date(base.getFullYear(),base.getMonth(),0).getDate();
+  const todayIso=iso(new Date());const weekIsos=weekDays().map(d=>iso(d));
+  let cells='';
+  for(let i=0;i<42;i++){
+    const dayNum=i-firstDow+1;let dObj,dim=false;
+    if(dayNum<1){dObj=new Date(base.getFullYear(),base.getMonth()-1,daysInPrev+dayNum);dim=true}
+    else if(dayNum>daysInMonth){dObj=new Date(base.getFullYear(),base.getMonth()+1,dayNum-daysInMonth);dim=true}
+    else dObj=new Date(base.getFullYear(),base.getMonth(),dayNum);
+    const dIso=iso(dObj);const inWeek=weekIsos.includes(dIso);const isToday=dIso===todayIso;
+    cells+=`<button type="button" data-mini-day="${dIso}" class="w-8 h-8 mx-auto text-[11px] font-semibold rounded-full flex items-center justify-center ${isToday?'bg-sky-600 text-white font-extrabold':inWeek?'bg-slate-900 text-white':dim?'text-slate-300 hover:bg-slate-100':'text-slate-600 hover:bg-slate-100'}">${dObj.getDate()}</button>`;
+    if(i>=41)break;
+  }
+  const ws=weekShifts();
+  const teamRows=state.members.map(m2=>{
+    const st=statsFor(m2.id,ws);const off=state.hidden.has(m2.id);
+    return `<div class="flex items-center gap-2.5 py-1.5 ${off?'opacity-45':''}">
+      <input type="checkbox" data-team-toggle="${m2.id}" ${off?'':'checked'} class="w-4 h-4 rounded shrink-0 cursor-pointer" style="accent-color:${SOLID[m2.colorIdx%SOLID.length]}">
+      <button type="button" data-team-open="${m2.id}" class="flex-1 text-left text-[13px] font-semibold text-slate-700 hover:text-slate-950 truncate">${esc(m2.name)}</button>
+      <span class="text-[11px] font-bold ${st.hours?'text-slate-500':'text-amber-600'}">${st.hours?st.hours+'h':'to confirm'}</span>
+    </div>`;
+  }).join('');
+  el.innerHTML=`
+    <button type="button" id="sb-add" class="w-full py-2.5 rounded-full bg-slate-900 text-white text-sm font-bold shadow hover:bg-slate-700 mb-4">＋ Create Shift</button>
+    <div class="text-[13px] font-extrabold text-slate-800 mb-1.5">${monthName}</div>
+    <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="grid grid-cols-7 gap-y-0.5 mb-4">${cells}</div>
+    <div class="border-t border-slate-100 pt-3">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Team calendars</div>
+      ${teamRows}
+      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">Tick = shown on the calendar, like Google's “My calendars”. Click a name to open just their calendar. Hours shown are this week.</p>
+    </div>`;
+  el.querySelector('#sb-add').addEventListener('click',()=>openShift(null,iso(new Date())));
+  el.querySelectorAll('[data-mini-day]').forEach(b=>b.addEventListener('click',()=>{state.weekStart=monday(parseIso(b.dataset.miniDay));render()}));
+  el.querySelectorAll('[data-team-toggle]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)state.hidden.delete(cb.dataset.teamToggle);else state.hidden.add(cb.dataset.teamToggle);render()}));
+  el.querySelectorAll('[data-team-open]').forEach(b=>b.addEventListener('click',()=>{state.selectedMember=b.dataset.teamOpen;setView('person')}));
+}
+
 function renderEveryone(){
-  const shifts=weekShifts();const ds=weekDays();const todayIso=iso(new Date());
+  renderSidebar();
+  const allShifts=weekShifts();const shifts=state.hidden?allShifts.filter(s=>!state.hidden.has(s.memberId)):allShifts;const ds=weekDays();const todayIso=iso(new Date());
   const wrap=document.getElementById('everyone-grid');
   const legend=document.getElementById('member-legend');
   if(legend)legend.innerHTML=state.members.map(m2=>`<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500"><span class="w-2.5 h-2.5 rounded-full" style="background:${SOLID[m2.colorIdx%SOLID.length]}"></span>${esc(m2.name)}</span>`).join('');
