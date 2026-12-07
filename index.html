@@ -52,13 +52,13 @@
 
 <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
   <!-- WEEK NAV -->
-  <div class="card p-3 mb-4 flex flex-wrap items-center gap-2">
-    <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-      <button id="btn-prev" class="px-3 py-1.5 text-sm font-bold hover:bg-white rounded-md">‹</button>
-      <button id="btn-today" class="px-3 py-1.5 text-xs font-bold hover:bg-white rounded-md">This Week</button>
-      <button id="btn-next" class="px-3 py-1.5 text-sm font-bold hover:bg-white rounded-md">›</button>
+  <div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+    <button id="btn-today" class="px-4 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-full hover:bg-slate-50 shadow-sm">Today</button>
+    <div class="inline-flex items-center gap-0.5">
+      <button id="btn-prev" class="w-9 h-9 text-lg font-bold hover:bg-white rounded-full" title="Previous week">‹</button>
+      <button id="btn-next" class="w-9 h-9 text-lg font-bold hover:bg-white rounded-full" title="Next week">›</button>
     </div>
-    <h2 id="week-label" class="text-sm sm:text-base font-extrabold tracking-tight"></h2>
+    <h2 class="text-xl sm:text-2xl font-normal tracking-tight text-slate-800"><span id="week-label"></span> <span id="week-range" class="text-xs sm:text-sm text-slate-400 font-medium"></span></h2>
     <span id="save-note" class="ml-auto text-[11px] text-slate-400">✓ Auto-saved on this device · <span id="shared-status" class="font-bold text-slate-500">Shared: checking GitHub…</span></span>
   </div>
 
@@ -95,7 +95,7 @@
   <!-- EVERYONE -->
   <section id="view-everyone" class="hidden">
     <div class="flex flex-col lg:flex-row gap-4 items-start">
-      <aside id="cal-sidebar" class="w-full lg:w-64 shrink-0 card p-4 lg:sticky lg:top-24"></aside>
+      <aside id="cal-sidebar" class="w-full lg:w-64 shrink-0 lg:sticky lg:top-24 px-1 py-1"></aside>
       <div class="flex-1 min-w-0 w-full">
         <div class="flex items-center gap-2 mb-3 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
@@ -228,12 +228,12 @@
 'use strict';
 const TYPES={custom:{label:'Day Shift',start:'12:00',end:'17:00',bg:'bg-violet-50',border:'border-violet-200',text:'text-violet-900',dot:'bg-violet-500'},morning:{label:'Morning',start:'08:00',end:'16:00',bg:'bg-amber-50',border:'border-amber-200',text:'text-amber-900',dot:'bg-amber-400'},evening:{label:'Evening',start:'16:00',end:'00:00',bg:'bg-sky-50',border:'border-sky-200',text:'text-sky-900',dot:'bg-sky-500'},night:{label:'Night',start:'00:00',end:'08:00',bg:'bg-indigo-50',border:'border-indigo-200',text:'text-indigo-900',dot:'bg-indigo-500'},oncall:{label:'On-Call',start:'09:00',end:'17:00',bg:'bg-emerald-50',border:'border-emerald-200',text:'text-emerald-900',dot:'bg-emerald-500'}};
 const COLORS=['bg-slate-800 text-white','bg-sky-700 text-white','bg-emerald-700 text-white','bg-amber-700 text-white','bg-indigo-700 text-white','bg-rose-700 text-white'];
-const DAYNAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYNAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const KEY='ticts-remake-v1';
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseIso(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
-function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=x.getDay();const diff=x.getDate()-day+(day===0?-6:1);return new Date(x.setDate(diff))}
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const diff=x.getDate()-x.getDay();return new Date(x.setDate(diff))} // Sunday-start week, like Google Calendar
 function dur(s,e){let a=+s.split(':')[0]*60+(+s.split(':')[1]);let b=+e.split(':')[0]*60+(+e.split(':')[1]);if(b<=a)b+=1440;return Math.round((b-a)/6)/10}
 function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')}
 function esc(s){const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML}
@@ -256,10 +256,10 @@ function seedData(){
     {id:'m_alam',days:[1,2,3,4,5],start:'12:00',end:'18:00'}
   ];
   const shifts=[];const start=monday(new Date());
-  patterns.forEach(p=>{for(let w=0;w<4;w++){p.days.forEach(dow=>{const day=addDays(start,w*7+(dow===0?6:dow-1));shifts.push({id:'s_'+p.id+'_'+w+'_'+dow,memberId:p.id,date:iso(day),type:'custom',start:p.start,end:p.end,notes:''})})}});
+  patterns.forEach(p=>{for(let w=0;w<4;w++){p.days.forEach(dow=>{const day=addDays(start,w*7+dow);shifts.push({id:'s_'+p.id+'_'+w+'_'+dow,memberId:p.id,date:iso(day),type:'custom',start:p.start,end:p.end,notes:''})})}});
   return{members,shifts};
 }
-let state={view:'overview',weekStart:monday(new Date()),selectedMember:null,members:[],shifts:[]};
+let state={view:'everyone',weekStart:monday(new Date()),selectedMember:null,members:[],shifts:[]};
 let sharedSavedAt=0; let localSavedAt=0;
 function save(){localSavedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({members:state.members,shifts:state.shifts,savedAt:localSavedAt}))}catch(e){} updateSharedStatus()}
 function updateSharedStatus(){const el=document.getElementById('shared-status');if(!el)return; if(sharedSavedAt&&localSavedAt<=sharedSavedAt){el.textContent='Shared: ✓ saved in GitHub for everyone';el.className='font-bold text-emerald-600'}else if(sharedSavedAt){el.textContent='Shared: changes not saved to GitHub yet — tap ☁ Save to GitHub';el.className='font-bold text-amber-600'}else{el.textContent='Shared: no GitHub copy yet — tap ☁ Save to GitHub';el.className='font-bold text-amber-600'}}
@@ -281,7 +281,8 @@ function patternText(memberId){
 function render(){
   save();
   const ds=weekDays();
-  document.getElementById('week-label').textContent=ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('week-label').textContent=ds[0].toLocaleDateString('en-US',{month:'long',year:'numeric'})+(ds[6].getMonth()!==ds[0].getMonth()?' – '+ds[6].toLocaleDateString('en-US',{month:'long',year:'numeric'}):'');
+  const wr=document.getElementById('week-range');if(wr)wr.textContent=ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric'});
   document.querySelectorAll('.view-tab').forEach(b=>{const active=b.dataset.view===state.view;b.className='view-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap '+(active?'bg-white text-slate-900':'bg-white/10 text-white')});
   ['overview','everyone','person'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',state.view!==v));
   renderOverview();renderEveryone();renderPerson();
@@ -334,11 +335,7 @@ const SOLID=['#334155','#0369a1','#047857','#b45309','#4338ca','#be123c'];
 const HOUR_PX=54;
 function mins(t){const[a,b]=t.split(':').map(Number);return a*60+b}
 function timeGridHTML(days, shifts, single){
-  let startHour=7, endHour=21;
-  if(shifts.length){
-    const lo=Math.min(...shifts.map(s=>mins(s.start))), hi=Math.max(...shifts.map(s=>s.end<=s.start?mins(s.end)+1440:mins(s.end)));
-    startHour=Math.max(0,Math.min(7,Math.floor(lo/60)-1)); endHour=Math.min(24,Math.max(21,Math.ceil(hi/60)+1));
-  }
+  const startHour=0, endHour=24; // full day, scrolls like Google Calendar
   const totalH=(endHour-startHour)*HOUR_PX;
   const todayIso=iso(new Date());
   let hoursHtml='';
@@ -362,9 +359,12 @@ function timeGridHTML(days, shifts, single){
     return `<div class="relative border-l border-slate-200 grid-day cursor-pointer" data-grid-date="${iso(d)}" style="height:${totalH}px;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent ${HOUR_PX-1}px, #e8edf3 ${HOUR_PX-1}px, #e8edf3 ${HOUR_PX}px)">${blocks}${isToday?nowLineHTML(startHour,endHour):''}</div>`;
   }).join('');
   const header=days.map((d,i)=>{const isToday=iso(d)===todayIso;return `<div class="text-center py-1.5 ${isToday?'':''}"><div class="text-[10px] font-extrabold uppercase tracking-wider ${isToday?'text-sky-600':'text-slate-400'}">${DAYNAMES[i]}</div><div class="text-sm font-extrabold ${isToday?'bg-sky-600 text-white w-7 h-7 rounded-full inline-flex items-center justify-center':''}">${d.getDate()}</div></div>`}).join('');
+  const tzOff=-new Date().getTimezoneOffset()/60;const tzLabel='GMT'+(tzOff>0?'+':'')+tzOff;
   return `<div class="card overflow-hidden"><div class="overflow-x-auto"><div style="min-width:760px">
-    <div class="grid border-b border-slate-200" style="grid-template-columns:52px repeat(7,1fr)"><div></div>${header}</div>
-    <div class="grid time-grid" data-start-hour="${startHour}" style="grid-template-columns:52px repeat(7,1fr)"><div>${hoursHtml}</div>${dayCols}</div>
+    <div class="grid-scroll" style="max-height:calc(100vh - 215px);overflow-y:auto;overscroll-behavior:contain">
+      <div class="grid border-b border-slate-200 sticky top-0 bg-white z-20" style="grid-template-columns:52px repeat(7,1fr)"><div class="text-[9px] text-slate-400 font-semibold flex items-end justify-center pb-1">${tzLabel}</div>${header}</div>
+      <div class="grid time-grid" data-start-hour="${startHour}" style="grid-template-columns:52px repeat(7,1fr)"><div>${hoursHtml}</div>${dayCols}</div>
+    </div>
   </div></div></div>`;
 }
 function nowLineHTML(startHour,endHour){
@@ -429,6 +429,11 @@ function attachDrag(root){
     });
   });
 }
+function prepGridScroll(root){
+  const sc=root.querySelector('.grid-scroll');if(!sc)return;
+  sc.scrollTop=(window.__gridTop!=null?window.__gridTop:6*HOUR_PX);
+  sc.addEventListener('scroll',()=>{window.__gridTop=sc.scrollTop},{passive:true});
+}
 function bindGrid(root){
   attachDrag(root);
   bindCards(root);
@@ -450,7 +455,7 @@ function renderSidebar(){
   if(!state.hidden)state.hidden=new Set();
   const base=new Date(state.weekStart.getFullYear(),state.weekStart.getMonth(),1);
   const monthName=base.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  const firstDow=(base.getDay()+6)%7; // Mon=0
+  const firstDow=base.getDay(); // Sun=0, like Google
   const daysInMonth=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
   const daysInPrev=new Date(base.getFullYear(),base.getMonth(),0).getDate();
   const todayIso=iso(new Date());const weekIsos=weekDays().map(d=>iso(d));
@@ -467,22 +472,28 @@ function renderSidebar(){
   const ws=weekShifts();
   const teamRows=state.members.map(m2=>{
     const st=statsFor(m2.id,ws);const off=state.hidden.has(m2.id);
-    return `<div class="flex items-center gap-2.5 py-1.5 ${off?'opacity-45':''}">
+    return `<div data-team-row data-name="${esc(m2.name.toLowerCase())}" class="flex items-center gap-2.5 py-1.5 ${off?'opacity-45':''}">
       <input type="checkbox" data-team-toggle="${m2.id}" ${off?'':'checked'} class="w-4 h-4 rounded shrink-0 cursor-pointer" style="accent-color:${SOLID[m2.colorIdx%SOLID.length]}">
       <button type="button" data-team-open="${m2.id}" class="flex-1 text-left text-[13px] font-semibold text-slate-700 hover:text-slate-950 truncate">${esc(m2.name)}</button>
       <span class="text-[11px] font-bold ${st.hours?'text-slate-500':'text-amber-600'}">${st.hours?st.hours+'h':'to confirm'}</span>
     </div>`;
   }).join('');
   el.innerHTML=`
-    <button type="button" id="sb-add" class="w-full py-2.5 rounded-full bg-slate-900 text-white text-sm font-bold shadow hover:bg-slate-700 mb-4">＋ Create Shift</button>
-    <div class="text-[13px] font-extrabold text-slate-800 mb-1.5">${monthName}</div>
-    <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>
-    <div class="grid grid-cols-7 gap-y-0.5 mb-4">${cells}</div>
-    <div class="border-t border-slate-100 pt-3">
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Team calendars</div>
-      ${teamRows}
-      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">Tick = shown on the calendar, like Google's “My calendars”. Click a name to open just their calendar. Hours shown are this week.</p>
+    <button type="button" id="sb-add" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-slate-800 text-sm font-semibold shadow-md hover:shadow-lg border border-slate-100 mb-5"><span class="text-lg leading-none font-bold text-sky-600">+</span> Create</button>
+    <div class="text-[13px] font-semibold text-slate-800 mb-1.5">${monthName}</div>
+    <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="grid grid-cols-7 gap-y-0.5 mb-5">${cells}</div>
+    <div class="mb-5">
+      <div class="text-sm font-medium text-slate-700 mb-2">Meet with…</div>
+      <input id="sb-search" type="text" placeholder="Search for people" class="w-full text-[13px] bg-slate-200/70 rounded-md px-3 py-2 outline-none focus:bg-white focus:ring-2 focus:ring-sky-500 placeholder:text-slate-500">
+    </div>
+    <div>
+      <div class="text-sm font-medium text-slate-700 mb-1">Team calendars</div>
+      <div id="sb-team">${teamRows}</div>
+      <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">Tick = shown on the calendar, like Google's “My calendars”. Click a name to open just their calendar. Hours are this week.</p>
     </div>`;
+  const sbSearch=el.querySelector('#sb-search');
+  if(sbSearch)sbSearch.addEventListener('input',()=>{const q=sbSearch.value.trim().toLowerCase();el.querySelectorAll('[data-team-row]').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'})});
   el.querySelector('#sb-add').addEventListener('click',()=>openShift(null,iso(new Date())));
   el.querySelectorAll('[data-mini-day]').forEach(b=>b.addEventListener('click',()=>{state.weekStart=monday(parseIso(b.dataset.miniDay));render()}));
   el.querySelectorAll('[data-team-toggle]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)state.hidden.delete(cb.dataset.teamToggle);else state.hidden.add(cb.dataset.teamToggle);render()}));
@@ -498,7 +509,7 @@ function renderEveryone(){
   const gridBtn=document.getElementById('cal-mode-grid'), cardsBtn=document.getElementById('cal-mode-cards');
   const mode=state.calMode||'grid';
   if(gridBtn&&cardsBtn){gridBtn.className='px-3 py-1.5 text-xs font-bold rounded-md '+(mode==='grid'?'bg-slate-900 text-white':'text-slate-600');cardsBtn.className='px-3 py-1.5 text-xs font-bold rounded-md '+(mode==='cards'?'bg-slate-900 text-white':'text-slate-600');gridBtn.onclick=()=>{state.calMode='grid';render()};cardsBtn.onclick=()=>{state.calMode='cards';render()}}
-  if(mode==='grid'){wrap.innerHTML=timeGridHTML(ds,shifts,false);bindGrid(wrap);return}
+  if(mode==='grid'){wrap.innerHTML=timeGridHTML(ds,shifts,false);prepGridScroll(wrap);bindGrid(wrap);return}
   wrap.className='';wrap.innerHTML=`<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5">`+ds.map((d,i)=>{const list=shifts.filter(s=>s.date===iso(d)).sort((a,b)=>a.start.localeCompare(b.start));const isToday=iso(d)===todayIso;
     return `<div class="card overflow-hidden flex flex-col min-h-[150px]">
       <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between ${isToday?'bg-slate-900 text-white':''}"><span class="text-[11px] font-extrabold uppercase tracking-wider ${isToday?'':'text-slate-400'}">${DAYNAMES[i]}</span><span class="text-sm font-extrabold ${isToday?'bg-white text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-xs':''}">${d.getDate()}</span></div>
@@ -545,7 +556,7 @@ function renderPerson(){
     ${future.length?`<div class="space-y-1.5">${future.map(s=>{const d=parseIso(s.date);return `<div data-edit="${s.id}" class="flex items-center justify-between gap-2 border border-slate-100 rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50"><span class="text-xs font-bold">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><span class="text-xs font-extrabold">${rangeFmt(s.start,s.end)}</span><span class="text-[11px] text-slate-400">${(TYPES[s.type]||TYPES.custom).label}</span></div>`}).join('')}</div>`:'<p class="text-xs text-slate-400">No upcoming shifts scheduled.</p>'}
   </div>`;
   const pgw=document.getElementById('person-grid-wrap');
-  if(pgw){pgw.innerHTML=timeGridHTML(ds, st.list, true); pgw.querySelectorAll('[data-grid-date]').forEach(c=>c.dataset.gridMember=m.id); bindGrid(pgw)}
+  if(pgw){pgw.innerHTML=timeGridHTML(ds, st.list, true); pgw.querySelectorAll('[data-grid-date]').forEach(c=>c.dataset.gridMember=m.id); prepGridScroll(pgw); bindGrid(pgw)}
   bindCards(detail);
   const addBtn=document.getElementById('btn-add-for');if(addBtn)addBtn.addEventListener('click',()=>openShift(null,null,m.id));
 }
