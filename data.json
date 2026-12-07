@@ -1,0 +1,547 @@
+{
+  "members": [
+    {
+      "id": "m_ary",
+      "name": "Ary",
+      "role": "Staff",
+      "colorIdx": 0
+    },
+    {
+      "id": "m_noorani",
+      "name": "Noorani",
+      "role": "Staff",
+      "colorIdx": 1
+    },
+    {
+      "id": "m_ehsan",
+      "name": "Ehsan",
+      "role": "Staff \u2014 to confirm",
+      "colorIdx": 2
+    },
+    {
+      "id": "m_alam",
+      "name": "Alam",
+      "role": "Staff",
+      "colorIdx": 3
+    },
+    {
+      "id": "m_aiman",
+      "name": "Aiman",
+      "role": "Staff \u2014 to confirm",
+      "colorIdx": 4
+    },
+    {
+      "id": "m_reyan",
+      "name": "Reyan",
+      "role": "Staff \u2014 to confirm",
+      "colorIdx": 5
+    }
+  ],
+  "shifts": [
+    {
+      "id": "s_m_ary_0_1",
+      "memberId": "m_ary",
+      "date": "2026-12-07",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_0_2",
+      "memberId": "m_ary",
+      "date": "2026-12-08",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_0_4",
+      "memberId": "m_ary",
+      "date": "2026-12-10",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_0_5",
+      "memberId": "m_ary",
+      "date": "2026-12-11",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_1_1",
+      "memberId": "m_ary",
+      "date": "2026-12-14",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_1_2",
+      "memberId": "m_ary",
+      "date": "2026-12-15",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_1_4",
+      "memberId": "m_ary",
+      "date": "2026-12-17",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_1_5",
+      "memberId": "m_ary",
+      "date": "2026-12-18",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_2_1",
+      "memberId": "m_ary",
+      "date": "2026-12-21",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_2_2",
+      "memberId": "m_ary",
+      "date": "2026-12-22",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_2_4",
+      "memberId": "m_ary",
+      "date": "2026-12-24",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_2_5",
+      "memberId": "m_ary",
+      "date": "2026-12-25",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_3_1",
+      "memberId": "m_ary",
+      "date": "2026-12-28",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_3_2",
+      "memberId": "m_ary",
+      "date": "2026-12-29",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_3_4",
+      "memberId": "m_ary",
+      "date": "2026-12-31",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_ary_3_5",
+      "memberId": "m_ary",
+      "date": "2027-01-01",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_0_1",
+      "memberId": "m_noorani",
+      "date": "2026-12-07",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_0_2",
+      "memberId": "m_noorani",
+      "date": "2026-12-08",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_0_3",
+      "memberId": "m_noorani",
+      "date": "2026-12-09",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_0_4",
+      "memberId": "m_noorani",
+      "date": "2026-12-10",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_0_5",
+      "memberId": "m_noorani",
+      "date": "2026-12-11",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_1_1",
+      "memberId": "m_noorani",
+      "date": "2026-12-14",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_1_2",
+      "memberId": "m_noorani",
+      "date": "2026-12-15",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_1_3",
+      "memberId": "m_noorani",
+      "date": "2026-12-16",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_1_4",
+      "memberId": "m_noorani",
+      "date": "2026-12-17",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_1_5",
+      "memberId": "m_noorani",
+      "date": "2026-12-18",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_2_1",
+      "memberId": "m_noorani",
+      "date": "2026-12-21",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_2_2",
+      "memberId": "m_noorani",
+      "date": "2026-12-22",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_2_3",
+      "memberId": "m_noorani",
+      "date": "2026-12-23",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_2_4",
+      "memberId": "m_noorani",
+      "date": "2026-12-24",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_2_5",
+      "memberId": "m_noorani",
+      "date": "2026-12-25",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_3_1",
+      "memberId": "m_noorani",
+      "date": "2026-12-28",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_3_2",
+      "memberId": "m_noorani",
+      "date": "2026-12-29",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_3_3",
+      "memberId": "m_noorani",
+      "date": "2026-12-30",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_3_4",
+      "memberId": "m_noorani",
+      "date": "2026-12-31",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_noorani_3_5",
+      "memberId": "m_noorani",
+      "date": "2027-01-01",
+      "type": "custom",
+      "start": "12:00",
+      "end": "17:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_0_1",
+      "memberId": "m_alam",
+      "date": "2026-12-07",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_0_2",
+      "memberId": "m_alam",
+      "date": "2026-12-08",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_0_3",
+      "memberId": "m_alam",
+      "date": "2026-12-09",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_0_4",
+      "memberId": "m_alam",
+      "date": "2026-12-10",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_0_5",
+      "memberId": "m_alam",
+      "date": "2026-12-11",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_1_1",
+      "memberId": "m_alam",
+      "date": "2026-12-14",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_1_2",
+      "memberId": "m_alam",
+      "date": "2026-12-15",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_1_3",
+      "memberId": "m_alam",
+      "date": "2026-12-16",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_1_4",
+      "memberId": "m_alam",
+      "date": "2026-12-17",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_1_5",
+      "memberId": "m_alam",
+      "date": "2026-12-18",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_2_1",
+      "memberId": "m_alam",
+      "date": "2026-12-21",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_2_2",
+      "memberId": "m_alam",
+      "date": "2026-12-22",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_2_3",
+      "memberId": "m_alam",
+      "date": "2026-12-23",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_2_4",
+      "memberId": "m_alam",
+      "date": "2026-12-24",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_2_5",
+      "memberId": "m_alam",
+      "date": "2026-12-25",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_3_1",
+      "memberId": "m_alam",
+      "date": "2026-12-28",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_3_2",
+      "memberId": "m_alam",
+      "date": "2026-12-29",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_3_3",
+      "memberId": "m_alam",
+      "date": "2026-12-30",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_3_4",
+      "memberId": "m_alam",
+      "date": "2026-12-31",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    },
+    {
+      "id": "s_m_alam_3_5",
+      "memberId": "m_alam",
+      "date": "2027-01-01",
+      "type": "custom",
+      "start": "12:00",
+      "end": "18:00",
+      "notes": ""
+    }
+  ],
+  "savedAt": 1796675988381
+}
