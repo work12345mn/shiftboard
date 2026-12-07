@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>TICTS — TIC Team Work Shifts</title>
+<title>ShiftBoard — TIC Team Shift Board</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -21,10 +21,10 @@
 <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center gap-3">
     <div class="flex items-center gap-3 mr-auto">
-      <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-extrabold text-sm">TI</div>
+      <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-extrabold text-sm">SB</div>
       <div>
-        <h1 class="text-lg font-extrabold leading-none tracking-tight">TICTS</h1>
-        <p class="text-[11px] text-slate-300 mt-0.5">TIC Team Work Shifts &middot; Manager View</p>
+        <h1 class="text-lg font-extrabold leading-none tracking-tight">ShiftBoard</h1>
+        <p class="text-[11px] text-slate-300 mt-0.5">TIC Team Shift Board &middot; Manager View</p>
       </div>
     </div>
     <button id="btn-team" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 rounded-lg">Team</button>
@@ -99,7 +99,7 @@
         <button type="button" id="cal-mode-grid" class="px-3 py-1.5 text-xs font-bold rounded-md">🗓 Calendar Grid — like Google Calendar</button>
         <button type="button" id="cal-mode-cards" class="px-3 py-1.5 text-xs font-bold rounded-md">▦ Day Cards</button>
       </div>
-      <span class="text-[11px] text-slate-400">Time runs down the side · a shift's block is as tall as its hours · click an empty time slot to add a shift there · click a block to edit it</span>
+      <span class="text-[11px] text-slate-400">Time runs down the side · a shift's block is as tall as its hours · click an empty time slot to add · click a block to edit · <b>drag a block to move it, drag its top/bottom edge to stretch it</b></span>
       <span id="member-legend" class="flex flex-wrap gap-2 ml-auto"></span>
     </div>
     <div id="everyone-grid"></div>
@@ -119,7 +119,7 @@
   </section>
 </main>
 
-<footer class="max-w-7xl mx-auto px-3 sm:px-6 pb-6 text-[11px] text-slate-400">TICTS — Toronto Islamic Centre &middot; Free on GitHub Pages (work12345mn/ticts) &middot; Data saves on this device — share the same schedule with Backup / Share File.</footer>
+<footer class="max-w-7xl mx-auto px-3 sm:px-6 pb-6 text-[11px] text-slate-400">ShiftBoard — Toronto Islamic Centre &middot; Free on GitHub Pages (work12345mn/shiftboard) &middot; Saves on this device + to GitHub with the ☁ Save to GitHub button.</footer>
 
 <!-- SHIFT MODAL -->
 <div id="shift-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
@@ -346,10 +346,12 @@ function timeGridHTML(days, shifts, single){
     const blocks=placed.map(({s,st,en,lane})=>{
       const m=memberById(s.memberId);const color=SOLID[m.colorIdx%SOLID.length];
       const top=((st-startHour*60)/60)*HOUR_PX;const height=Math.max(26,((en-st)/60)*HOUR_PX-3);const w=100/lanes;
-      return `<div data-edit="${s.id}" title="${esc(m.name)} · ${rangeFmt(s.start,s.end)}" class="absolute rounded-lg text-white overflow-hidden cursor-pointer shadow-sm hover:brightness-125" style="top:${top}px;height:${height}px;left:calc(${lane*w}% + 2px);width:calc(${w}% - 4px);background:${color};padding:5px 6px">
-        ${single?'':`<div class="text-[11px] font-extrabold leading-tight truncate">${esc(m.name)}</div>`}
-        <div class="${single?'text-[11px] font-extrabold leading-tight truncate':'text-[10px] leading-tight opacity-95'}">${rangeFmt(s.start,s.end)}</div>
-        ${height>=72?`<div class="text-[10px] opacity-80 leading-tight mt-0.5">${(TYPES[s.type]||TYPES.custom).label} · ${dur(s.start,s.end)}h${s.notes?' · '+esc(s.notes):''}</div>`:''}
+      return `<div data-edit="${s.id}" data-block="${s.id}" title="${esc(m.name)} · ${rangeFmt(s.start,s.end)} — drag to move, drag top/bottom edge to stretch" class="absolute rounded-lg text-white overflow-hidden shadow-sm hover:brightness-125 select-none" style="top:${top}px;height:${height}px;left:calc(${lane*w}% + 2px);width:calc(${w}% - 4px);background:${color};padding:5px 6px;cursor:grab;touch-action:none">
+        <div data-resize="top" class="absolute left-0 right-0 top-0 z-10" style="height:8px;cursor:ns-resize"></div>
+        ${single?'':`<div class="text-[11px] font-extrabold leading-tight truncate pointer-events-none">${esc(m.name)}</div>`}
+        <div data-block-time class="${single?'text-[11px] font-extrabold leading-tight truncate':'text-[10px] leading-tight opacity-95'} pointer-events-none">${rangeFmt(s.start,s.end)}</div>
+        ${height>=72?`<div class="text-[10px] opacity-80 leading-tight mt-0.5 pointer-events-none">${(TYPES[s.type]||TYPES.custom).label} · ${dur(s.start,s.end)}h${s.notes?' · '+esc(s.notes):''}</div>`:''}
+        <div data-resize="bottom" class="absolute left-0 right-0 bottom-0 z-10" style="height:8px;cursor:ns-resize"></div>
       </div>`;
     }).join('');
     const isToday=iso(d)===todayIso;
@@ -366,7 +368,65 @@ function nowLineHTML(startHour,endHour){
   const top=((cur-startHour*60)/60)*HOUR_PX;
   return `<div class="absolute left-0 right-0 pointer-events-none" style="top:${top}px;height:2px;background:#ef4444"><span class="absolute rounded-full" style="width:9px;height:9px;background:#ef4444;left:-4px;top:-3.5px"></span></div>`;
 }
+let dragJustEnded=0;
+function fmtMin(m){m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function attachDrag(root){
+  root.addEventListener('click',e=>{if(Date.now()-dragJustEnded<250){e.stopPropagation();e.preventDefault()}},true);
+  root.querySelectorAll('[data-block]').forEach(block=>{
+    block.addEventListener('pointerdown',e=>{
+      const shift=state.shifts.find(s=>s.id===block.dataset.block);if(!shift)return;
+      const handle=e.target.dataset?e.target.dataset.resize:null;
+      const mode=handle?('resize-'+handle):'move';
+      const col=block.closest('[data-grid-date]');if(!col)return;
+      const grid=col.closest('.time-grid');const startHour=Number(grid?grid.dataset.startHour:8);
+      const cols=[...root.querySelectorAll('[data-grid-date]')];
+      const startX=e.clientX,startY=e.clientY;
+      const oStart=mins(shift.start);let oEnd=mins(shift.end);if(oEnd<=oStart)oEnd+=1440;
+      const oTop=parseFloat(block.style.top),oH=parseFloat(block.style.height);
+      let active=false,nStart=oStart,nEnd=oEnd,nDate=shift.date;
+      block.setPointerCapture(e.pointerId);
+      const snapPx=v=>Math.round((v/HOUR_PX)*60/15)*15/60*HOUR_PX;
+      function move(ev){
+        const dy=ev.clientY-startY,dx=ev.clientX-startX;
+        if(!active&&Math.hypot(dx,dy)<5)return;
+        if(!active){active=true;block.style.zIndex='40';block.style.opacity='0.92';block.style.boxShadow='0 10px 24px rgba(0,0,0,.35)';block.style.cursor=mode==='move'?'grabbing':'ns-resize'}
+        const sdy=snapPx(dy);
+        const label=block.querySelector('[data-block-time]');
+        if(mode==='move'){
+          let target=col;for(const c of cols){const r=c.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right){target=c;break}}
+          nDate=target.dataset.gridDate;
+          const shiftMin=Math.round(sdy/HOUR_PX*60);
+          nStart=Math.max(0,Math.min(1440-(oEnd-oStart),oStart+shiftMin));nEnd=nStart+(oEnd-oStart);
+          const tr=target.getBoundingClientRect(),or=col.getBoundingClientRect();
+          block.style.transform=`translate(${tr.left-or.left}px, ${((nStart-oStart)/60)*HOUR_PX}px)`;
+          if(label)label.textContent=rangeFmt(fmtMin(nStart),fmtMin(nEnd));
+        }else if(mode==='resize-bottom'){
+          nEnd=Math.max(oStart+30,Math.min(1440,oEnd+Math.round(sdy/HOUR_PX*60)));nStart=oStart;
+          block.style.height=((nEnd-oStart)/60)*HOUR_PX-3+'px';
+          if(label)label.textContent=rangeFmt(fmtMin(nStart),fmtMin(nEnd));
+        }else{
+          nStart=Math.max(0,Math.min(oEnd-30,oStart+Math.round(sdy/HOUR_PX*60)));nEnd=oEnd;
+          block.style.top=((nStart-startHour*60)/60)*HOUR_PX+'px';block.style.height=((nEnd-nStart)/60)*HOUR_PX-3+'px';
+          if(label)label.textContent=rangeFmt(fmtMin(nStart),fmtMin(nEnd));
+        }
+        ev.preventDefault();
+      }
+      function up(ev){
+        block.removeEventListener('pointermove',move);block.removeEventListener('pointerup',up);block.removeEventListener('pointercancel',up);
+        if(!active)return;
+        dragJustEnded=Date.now();
+        shift.date=nDate;shift.start=fmtMin(nStart);shift.end=fmtMin(nEnd);
+        save();render();
+        toast(mode==='move'?('Shift moved → '+parseIso(nDate).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+rangeFmt(shift.start,shift.end)):'Shift stretched → '+rangeFmt(shift.start,shift.end));
+      }
+      block.addEventListener('pointermove',move);
+      block.addEventListener('pointerup',up);
+      block.addEventListener('pointercancel',up);
+    });
+  });
+}
 function bindGrid(root){
+  attachDrag(root);
   bindCards(root);
   root.querySelectorAll('[data-grid-date]').forEach(col=>{
     col.addEventListener('click',e=>{
@@ -508,12 +568,12 @@ document.getElementById('btn-add').addEventListener('click',()=>openShift(null))
 const exportMenu=document.getElementById('export-menu');
 document.getElementById('btn-export').addEventListener('click',e=>{e.stopPropagation();exportMenu.classList.toggle('hidden')});
 document.addEventListener('click',()=>exportMenu.classList.add('hidden'));
-function weekSummaryText(){const shifts=weekShifts().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));const ds=weekDays();const lines=['TICTS — WEEKLY STAFF SCHEDULE ('+ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+')','STAFF HOURS: '+state.members.map(m=>m.name+' '+statsFor(m.id,weekShifts()).hours+'h').join(' · '),''];let cur='';shifts.forEach(s=>{if(s.date!==cur){cur=s.date;lines.push(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+':')}lines.push('  • '+memberById(s.memberId).name+' | '+rangeFmt(s.start,s.end)+(s.notes?' — '+s.notes:''))});if(!shifts.length)lines.push('No shifts this week.');return lines.join('\n')}
+function weekSummaryText(){const shifts=weekShifts().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));const ds=weekDays();const lines=['SHIFTBOARD — TIC WEEKLY STAFF SCHEDULE ('+ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+')','STAFF HOURS: '+state.members.map(m=>m.name+' '+statsFor(m.id,weekShifts()).hours+'h').join(' · '),''];let cur='';shifts.forEach(s=>{if(s.date!==cur){cur=s.date;lines.push(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+':')}lines.push('  • '+memberById(s.memberId).name+' | '+rangeFmt(s.start,s.end)+(s.notes?' — '+s.notes:''))});if(!shifts.length)lines.push('No shifts this week.');return lines.join('\n')}
 exportMenu.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click',()=>{
   const action=b.dataset.export;exportMenu.classList.add('hidden');
   if(action==='copy'){const txt=weekSummaryText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(()=>toast('Weekly summary copied'))}else{toast('Copy not available here — use Download CSV')}}
-  if(action==='csv'){const rows=[['Date','Day','Member','Role','Type','Start','End','Hours','Notes'].join(',')];weekShifts().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{const m=memberById(s.memberId);const q=v=>'"'+String(v||'').replace(/"/g,'""')+'"';rows.push([q(s.date),q(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short'})),q(m.name),q(m.role),q((TYPES[s.type]||TYPES.custom).label),q(s.start),q(s.end),dur(s.start,s.end),q(s.notes)].join(','))});download(new Blob([rows.join('\n')],{type:'text/csv'}),'ticts-week.csv');toast('CSV downloaded')}
-  if(action==='json'){download(new Blob([JSON.stringify({members:state.members,shifts:state.shifts},null,2)],{type:'application/json'}),'ticts-backup.json');toast('Backup downloaded — share it with the team')}
+  if(action==='csv'){const rows=[['Date','Day','Member','Role','Type','Start','End','Hours','Notes'].join(',')];weekShifts().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{const m=memberById(s.memberId);const q=v=>'"'+String(v||'').replace(/"/g,'""')+'"';rows.push([q(s.date),q(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short'})),q(m.name),q(m.role),q((TYPES[s.type]||TYPES.custom).label),q(s.start),q(s.end),dur(s.start,s.end),q(s.notes)].join(','))});download(new Blob([rows.join('\n')],{type:'text/csv'}),'shiftboard-week.csv');toast('CSV downloaded')}
+  if(action==='json'){download(new Blob([JSON.stringify({members:state.members,shifts:state.shifts},null,2)],{type:'application/json'}),'shiftboard-backup.json');toast('Backup downloaded — share it with the team')}
   if(action==='import'){document.getElementById('import-file').click()}
   if(action==='reset-seed'){if(confirm('Reset to the manager\u2019s schedule? This replaces all current team members and shifts with Ary / Noorani / Alam\u2019s confirmed patterns (4 weeks) plus Ehsan, Aiman & Reyan as to-confirm.')){const s=seedData();state.members=s.members;state.shifts=s.shifts;state.selectedMember='m_ary';state.weekStart=monday(new Date());render();toast('Manager\u2019s schedule loaded')}}
   if(action==='clear'){if(confirm('Clear ALL members and shifts? This cannot be undone.')){state.members=[];state.shifts=[];state.selectedMember=null;render();toast('Cleared')}}
@@ -521,7 +581,7 @@ exportMenu.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('clic
 function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 document.getElementById('import-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(!Array.isArray(d.members)||!Array.isArray(d.shifts))throw 0;state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;render();toast('Backup restored')}catch(err){toast('That backup file is not valid')}});e.target.value=''});
 
-/* --- Shared data in GitHub (data.json in work12345mn/ticts) --- */
+/* --- Shared data in GitHub (data.json in work12345mn/shiftboard) --- */
 function b64encode(str){return btoa(unescape(encodeURIComponent(str)))}
 function b64decode(b64){return decodeURIComponent(escape(atob(String(b64).replace(/\n/g,''))))}
 async function loadShared(){
@@ -539,12 +599,12 @@ async function saveToGitHub(){
   const TOKEN_KEY='ticts-gh-token';
   let token=''; try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
   if(!token){
-    token=prompt('Paste the manager GitHub token for TICTS (it stays ONLY on this device, never in the code or the site).\n\nNo token yet? Create one: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → only the ticts repo → Contents: Read and write.');
+    token=prompt('Paste the manager GitHub token for ShiftBoard (it stays ONLY on this device, never in the code or the site).\n\nNo token yet? Create one: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → only the shiftboard repo → Contents: Read and write.');
     if(!token)return;
     token=token.trim(); try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}
   }
   const payload={members:state.members,shifts:state.shifts,savedAt:Date.now()};
-  const api='https://api.github.com/repos/work12345mn/ticts/contents/data.json';
+  const api='https://api.github.com/repos/work12345mn/shiftboard/contents/data.json';
   const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'};
   toast('Saving to GitHub…');
   try{
@@ -552,12 +612,12 @@ async function saveToGitHub(){
     const getRes=await fetch(api,{headers});
     if(getRes.status===401||getRes.status===403){try{localStorage.removeItem(TOKEN_KEY)}catch(e){} toast('That token was rejected — it was cleared, tap Save again to enter a new one'); return}
     if(getRes.ok){const j=await getRes.json(); sha=j.sha}
-    const putRes=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:'Update TICTS schedule data',content:b64encode(JSON.stringify(payload,null,2)),sha:sha||undefined,branch:'main'})});
-    if(!putRes.ok){toast('GitHub save failed ('+putRes.status+') — check the token has Contents write on ticts'); return}
+    const putRes=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:'Update ShiftBoard schedule data',content:b64encode(JSON.stringify(payload,null,2)),sha:sha||undefined,branch:'main'})});
+    if(!putRes.ok){toast('GitHub save failed ('+putRes.status+') — check the token has Contents write on shiftboard'); return}
     sharedSavedAt=payload.savedAt; localSavedAt=payload.savedAt;
     try{localStorage.setItem(KEY,JSON.stringify(payload))}catch(e){}
     updateSharedStatus();
-    toast('✓ Saved to GitHub — everyone opening TICTS now sees this schedule (give Pages ~1 min to refresh)');
+    toast('✓ Saved to GitHub — everyone opening ShiftBoard now sees this schedule (give Pages ~1 min to refresh)');
   }catch(e){toast('GitHub save failed — check your internet connection')}
 }
 document.getElementById('btn-ghsave').addEventListener('click',saveToGitHub);
