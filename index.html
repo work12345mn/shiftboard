@@ -895,6 +895,18 @@
         container.innerHTML = html;
       }
 
+      function fmtTimeParts(timeStr) {
+        const [hRaw, mRaw] = String(timeStr || '00:00').split(':').map(Number);
+        const suffix = hRaw >= 12 ? 'PM' : 'AM';
+        const h12 = hRaw % 12 || 12;
+        return { label: mRaw ? `${h12}:${String(mRaw).padStart(2,'0')}` : `${h12}`, suffix };
+      }
+      function formatRangeShort(start, end) {
+        const a = fmtTimeParts(start), b = fmtTimeParts(end);
+        if (a.suffix === b.suffix) return `${a.label}–${b.label} ${a.suffix}`;
+        return `${a.label} ${a.suffix} – ${b.label} ${b.suffix}`;
+      }
+
       function renderShiftCard(shift, compact) {
         const member = state.members.find(m => m.id === shift.memberId) || { name: 'Unassigned', colorIdx: 0 };
         const style = SHIFT_TYPES[shift.type] || SHIFT_TYPES.morning;
@@ -902,35 +914,35 @@
 
         if (compact) {
           return `
-            <div data-action="edit-shift" data-shift-id="${shift.id}" class="px-1.5 py-1 rounded-md border ${style.badgeBg} ${style.badgeBorder} ${style.badgeText} text-[11px] leading-tight cursor-pointer hover:brightness-95 transition-all truncate flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full ${style.dotColor} shrink-0"></span>
-              <span class="font-medium truncate">${escapeHTML(member.name.split(' ')[0])}</span>
-              <span class="text-[10px] opacity-75 ml-auto hidden sm:inline">${shift.start}</span>
+            <div data-action="edit-shift" data-shift-id="${shift.id}" class="px-1.5 py-1 rounded-md border overflow-hidden ${style.badgeBg} ${style.badgeBorder} ${style.badgeText} leading-tight cursor-pointer hover:brightness-95 transition-all">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full ${style.dotColor} shrink-0"></span>
+                <span class="font-semibold truncate text-[11px]">${escapeHTML(member.name.split(' ')[0])}</span>
+              </div>
+              <div class="text-[10px] opacity-80 whitespace-nowrap overflow-hidden text-ellipsis pl-2.5">${formatRangeShort(shift.start, shift.end)}</div>
             </div>
           `;
         }
 
         return `
-          <div data-action="edit-shift" data-shift-id="${shift.id}" class="p-2.5 rounded-lg border ${style.badgeBg} ${style.badgeBorder} cursor-pointer hover:shadow-xs hover:brightness-[0.98] transition-all">
-            <div class="flex items-center justify-between gap-1.5 mb-1.5">
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider ${style.subText}">
-                <span class="w-1.5 h-1.5 rounded-full ${style.dotColor}"></span>
-                ${style.label}
-              </span>
-              <span class="text-[11px] font-medium ${style.subText} tabular-nums">
-                ${shift.start}–${shift.end}
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full ${avatarColor} text-[10px] font-semibold flex items-center justify-center shrink-0">
+          <div data-action="edit-shift" data-shift-id="${shift.id}" class="p-2 rounded-lg border overflow-hidden min-w-0 ${style.badgeBg} ${style.badgeBorder} cursor-pointer hover:shadow-sm hover:brightness-[0.98] transition-all">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-6 h-6 rounded-full ${avatarColor} text-[10px] font-bold flex items-center justify-center shrink-0">
                 ${escapeHTML(getInitials(member.name))}
               </span>
-              <span class="text-xs font-semibold ${style.badgeText} truncate">
+              <span class="text-[13px] font-bold ${style.badgeText} truncate min-w-0">
                 ${escapeHTML(member.name)}
               </span>
             </div>
+            <div class="mt-1.5 text-[12px] font-semibold ${style.badgeText} whitespace-nowrap overflow-hidden text-ellipsis tabular-nums">
+              ${formatRangeShort(shift.start, shift.end)}
+            </div>
+            <div class="mt-0.5 flex items-center gap-1 text-[10px] font-medium ${style.subText}">
+              <span class="w-1.5 h-1.5 rounded-full ${style.dotColor} shrink-0"></span>
+              <span class="truncate">${style.label} &middot; ${calculateDurationHours(shift.start, shift.end)}h</span>
+            </div>
             ${shift.notes ? `
-              <p class="mt-1.5 text-[11px] ${style.subText} opacity-90 line-clamp-2 leading-snug border-t ${style.badgeBorder} pt-1">
+              <p class="mt-1.5 text-[11px] ${style.subText} opacity-90 line-clamp-2 leading-snug border-t ${style.badgeBorder} pt-1 break-words">
                 ${escapeHTML(shift.notes)}
               </p>
             ` : ''}
@@ -1083,9 +1095,9 @@
           idInput.value = '';
           memberInput.value = state.filterMemberId !== 'all' ? state.filterMemberId : state.members[0].id;
           dateInput.value = defaultDate || toISODate(state.currentDate);
-          typeInput.value = 'morning';
-          startInput.value = SHIFT_TYPES.morning.defaultStart;
-          endInput.value = SHIFT_TYPES.morning.defaultEnd;
+          typeInput.value = 'custom';
+          startInput.value = SHIFT_TYPES.custom.defaultStart;
+          endInput.value = SHIFT_TYPES.custom.defaultEnd;
           notesInput.value = '';
           deleteBtn.classList.add('hidden');
           document.getElementById('repeat-section').classList.remove('hidden');
