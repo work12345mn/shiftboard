@@ -1,1591 +1,452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TICTS — TIC Team Work Shifts</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            slate: {
-              50: '#f8fafc',
-              100: '#f1f5f9',
-              200: '#e2e8f0',
-              300: '#cbd5e1',
-              400: '#94a3b8',
-              500: '#64748b',
-              600: '#475569',
-              700: '#334155',
-              800: '#1e293b',
-              900: '#0f172a',
-            }
-          }
-        }
-      }
-    };
-  </script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TICTS — TIC Team Work Shifts</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  *{font-family:'Inter',system-ui,sans-serif} body{-webkit-tap-highlight-color:transparent}
+  .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+  .chip-day:has(input:checked){background:#0f172a;color:#fff;border-color:#0f172a}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-slate-200 selection:text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <h1 class="text-base font-semibold tracking-tight text-slate-900 leading-none">TICTS</h1>
-          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">TIC Team Work Shifts</p>
-        </div>
-      </div>
-
-      <!-- Primary Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="btn-manage-team" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400">
-          <i data-lucide="users" class="w-4 h-4 text-slate-500"></i>
-          <span>Team</span>
-        </button>
-
-        <div class="relative" id="export-dropdown-container">
-          <button id="btn-export-menu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400">
-            <i data-lucide="share" class="w-4 h-4 text-slate-500"></i>
-            <span class="hidden sm:inline">Share / Export</span>
-            <span class="sm:hidden">Export</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
-          </button>
-          <!-- Export Dropdown Menu -->
-          <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40">
-            <button id="btn-copy-summary" type="button" class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors">
-              <i data-lucide="clipboard-copy" class="w-4 h-4 text-slate-400"></i>
-              <div>
-                <div class="font-medium text-slate-800">Copy Text Summary</div>
-                <div class="text-xs text-slate-500">Formatted for Slack or Email</div>
-              </div>
-            </button>
-            <button id="btn-download-csv" type="button" class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors border-t border-slate-100">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-400"></i>
-              <div>
-                <div class="font-medium text-slate-800">Download CSV</div>
-                <div class="text-xs text-slate-500">Export visible date range</div>
-              </div>
-            </button>
-            <button id="btn-export-json" type="button" class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors border-t border-slate-100">
-              <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
-              <div>
-                <div class="font-medium text-slate-800">Backup / Share (JSON)</div>
-                <div class="text-xs text-slate-500">Send this file to the team to share the same schedule</div>
-              </div>
-            </button>
-            <button id="btn-import-json" type="button" class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors border-t border-slate-100">
-              <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
-              <div>
-                <div class="font-medium text-slate-800">Restore / Import Backup</div>
-                <div class="text-xs text-slate-500">Load a backup file shared with you</div>
-              </div>
-            </button>
-            <button id="btn-reset-demo" type="button" class="w-full px-4 py-2.5 text-left text-sm text-rose-700 hover:bg-rose-50 flex items-center gap-2.5 transition-colors border-t border-slate-100">
-              <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
-              <div>
-                <div class="font-medium">Clear All Data</div>
-                <div class="text-xs text-rose-500">Start empty — cannot be undone</div>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <button id="btn-add-shift" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Add Shift</span>
-        </button>
+<!-- HEADER -->
+<header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-3 mr-auto">
+      <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-extrabold text-sm">TI</div>
+      <div>
+        <h1 class="text-lg font-extrabold leading-none tracking-tight">TICTS</h1>
+        <p class="text-[11px] text-slate-300 mt-0.5">TIC Team Work Shifts &middot; Manager View</p>
       </div>
     </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
-    
-    <!-- Left / Main Calendar Section -->
-    <div class="flex-1 flex flex-col min-w-0">
-      
-      <!-- Toolbar: Date Navigation, View Toggle & Filters -->
-      <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-        
-        <!-- Date Controls -->
-        <div class="flex items-center justify-between sm:justify-start gap-2">
-          <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <button id="btn-prev-period" type="button" aria-label="Previous period" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-all">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <button id="btn-today" type="button" class="px-2.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-white rounded-md transition-all">
-              Today
-            </button>
-            <button id="btn-next-period" type="button" aria-label="Next period" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-all">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <h2 id="current-period-label" class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight ml-1">
-            <!-- Populated dynamically -->
-          </h2>
-        </div>
-
-        <!-- Filters & View Mode Switcher -->
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Team Member Filter -->
-          <div class="relative flex-1 sm:flex-initial">
-            <select id="filter-member" aria-label="Filter by team member" class="w-full sm:w-44 appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-lg pl-3 pr-8 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-colors">
-              <option value="all">All Team Members</option>
-            </select>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          </div>
-
-          <!-- Shift Type Filter -->
-          <div class="relative flex-1 sm:flex-initial">
-            <select id="filter-type" aria-label="Filter by shift type" class="w-full sm:w-36 appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-lg pl-3 pr-8 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:bg-white transition-colors">
-              <option value="all">All Shift Types</option>
-              <option value="morning">Morning</option>
-              <option value="evening">Evening</option>
-              <option value="night">Night</option>
-              <option value="oncall">On-Call</option>
-              <option value="custom">Day Shift</option>
-            </select>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          </div>
-
-          <!-- View Switcher (Week / Month) -->
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-            <button id="view-week" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition-all bg-white text-slate-900 shadow-xs">
-              Week
-            </button>
-            <button id="view-month" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition-all text-slate-600 hover:text-slate-900">
-              Month
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- View Tabs: Everyone / Individual member -->
-      <div class="bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-xs">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider">View</span>
-          <span class="text-[11px] text-slate-400">Everyone = full team calendar &middot; Click a name = only that person's calendar</span>
-        </div>
-        <div id="member-chips" class="flex flex-wrap gap-2">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Individual Person Banner -->
-      <div id="person-banner" class="hidden bg-slate-900 text-white rounded-xl p-4 mb-4 shadow-sm">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Shift Legend Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1 mb-3 text-xs text-slate-500">
-        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Morning
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Evening
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Night
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> On-Call
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Day Shift
-          </span>
-        </div>
-        <span class="hidden sm:inline text-slate-400">Click any day to schedule a shift</span>
-      </div>
-
-      <!-- Calendar Container -->
-      <div id="calendar-container" class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden flex-1 flex flex-col">
-        <!-- Populated dynamically by JS -->
+    <button id="btn-team" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 rounded-lg">Team</button>
+    <div class="relative">
+      <button id="btn-export" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 rounded-lg">Share / Export ▾</button>
+      <div id="export-menu" class="hidden absolute right-0 mt-2 w-64 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-sm">
+        <button data-export="copy" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 font-medium">Copy Weekly Summary</button>
+        <button data-export="csv" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 font-medium border-t border-slate-100">Download CSV (this week)</button>
+        <button data-export="json" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 font-medium border-t border-slate-100">Backup / Share File (JSON)</button>
+        <button data-export="import" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 font-medium border-t border-slate-100">Import Backup File</button>
+        <button data-export="reset-seed" class="w-full text-left px-4 py-2.5 hover:bg-emerald-50 font-medium text-emerald-700 border-t border-slate-100">Reset to Manager's Schedule</button>
+        <button data-export="clear" class="w-full text-left px-4 py-2.5 hover:bg-rose-50 font-medium text-rose-600 border-t border-slate-100">Clear Everything</button>
       </div>
     </div>
+    <button id="btn-add" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-white text-slate-900 rounded-lg hover:bg-slate-200">+ Add Shift</button>
+  </div>
+  <!-- VIEW TABS -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+    <button data-view="overview" class="view-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-slate-900">📊 Overview — Staff Hours</button>
+    <button data-view="everyone" class="view-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white/10 text-white">🗓 Everyone Calendar</button>
+    <button data-view="person" class="view-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white/10 text-white">👤 Individual</button>
+  </div>
+</header>
 
-    <!-- Right Sidebar: Hours Summary & Quick Overview -->
-    <aside class="w-full lg:w-80 flex flex-col gap-4 shrink-0">
-      
-      <!-- Period Stats Card -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm font-semibold text-slate-900">Hours Summary</h3>
-          <span id="summary-period-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-            This Week
-          </span>
+<main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+  <!-- WEEK NAV -->
+  <div class="card p-3 mb-4 flex flex-wrap items-center gap-2">
+    <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+      <button id="btn-prev" class="px-3 py-1.5 text-sm font-bold hover:bg-white rounded-md">‹</button>
+      <button id="btn-today" class="px-3 py-1.5 text-xs font-bold hover:bg-white rounded-md">This Week</button>
+      <button id="btn-next" class="px-3 py-1.5 text-sm font-bold hover:bg-white rounded-md">›</button>
+    </div>
+    <h2 id="week-label" class="text-sm sm:text-base font-extrabold tracking-tight"></h2>
+    <span id="save-note" class="ml-auto text-[11px] text-slate-400">✓ Auto-saved on this device</span>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="view-overview">
+    <div id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+    <div class="grid lg:grid-cols-5 gap-4">
+      <div class="card p-4 sm:p-5 lg:col-span-3">
+        <h3 class="text-sm font-extrabold mb-1">Staff Hours — This Week</h3>
+        <p class="text-[11px] text-slate-400 mb-4">How each person's time is managed weekly. Tap a person to open their individual calendar.</p>
+        <div id="staff-hours" class="space-y-3"></div>
+      </div>
+      <div class="lg:col-span-2 space-y-4">
+        <div class="card p-4 sm:p-5">
+          <h3 class="text-sm font-extrabold mb-3">Needs Confirmation</h3>
+          <div id="needs-confirm" class="space-y-2"></div>
         </div>
-
-        <!-- Aggregate Metrics -->
-        <div class="grid grid-cols-2 gap-3 mb-5">
-          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
-            <div class="text-xs text-slate-500 font-medium">Total Hours</div>
-            <div id="stat-total-hours" class="text-xl font-bold text-slate-900 mt-0.5 tracking-tight">0h</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
-            <div class="text-xs text-slate-500 font-medium">Active Shifts</div>
-            <div id="stat-total-shifts" class="text-xl font-bold text-slate-900 mt-0.5 tracking-tight">0</div>
-          </div>
-        </div>
-
-        <!-- Team Member Breakdown -->
-        <div class="space-y-3" id="member-hours-list">
-          <!-- Populated dynamically -->
+        <div class="card p-4 sm:p-5">
+          <h3 class="text-sm font-extrabold mb-2">Manager Notes</h3>
+          <ul class="text-xs text-slate-500 space-y-1.5 leading-relaxed">
+            <li>• Bar shows hours against a 40h full-time week.</li>
+            <li>• Weekend (Sat–Sun) has no scheduled coverage in the manager's list.</li>
+            <li>• Use <b>Reset to Manager's Schedule</b> in Share / Export to reload Ary, Noorani &amp; Alam's confirmed patterns for 4 weeks.</li>
+          </ul>
         </div>
       </div>
+    </div>
+    <div class="card p-4 sm:p-5 mt-4">
+      <h3 class="text-sm font-extrabold mb-3">Daily Coverage — Who's On, When</h3>
+      <div id="coverage" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+    </div>
+  </section>
 
-      <!-- Coverage Notes / Quick Tips Card -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
-        <h3 class="text-sm font-semibold text-slate-900 mb-2 flex items-center gap-1.5">
-          <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
-          <span>Schedule Actions</span>
-        </h3>
-        <p class="text-xs text-slate-500 leading-relaxed mb-3">
-          Need to repeat last week's setup? Duplicate all shifts from the previous week into the currently viewed week.
-        </p>
-        <button id="btn-duplicate-prev-week" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors">
-          <i data-lucide="copy-plus" class="w-3.5 h-3.5 text-slate-500"></i>
-          <span>Copy Previous Week's Shifts</span>
-        </button>
+  <!-- EVERYONE -->
+  <section id="view-everyone" class="hidden">
+    <div id="everyone-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5"></div>
+  </section>
+
+  <!-- INDIVIDUAL -->
+  <section id="view-person" class="hidden">
+    <div class="flex flex-col lg:flex-row gap-4">
+      <div class="card p-3 lg:w-72 shrink-0">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Staff — tap a name</h3>
+        <div id="person-list" class="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar lg:overflow-visible pb-1 lg:pb-0"></div>
       </div>
+      <div class="flex-1 min-w-0">
+        <div id="person-detail"></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-    </aside>
-  </main>
+<footer class="max-w-7xl mx-auto px-3 sm:px-6 pb-6 text-[11px] text-slate-400">TICTS — Toronto Islamic Centre &middot; Free on GitHub Pages (work12345mn/ticts) &middot; Data saves on this device — share the same schedule with Backup / Share File.</footer>
 
-  <!-- Modal: Add / Edit Shift -->
-  <div id="shift-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-      <!-- Backdrop -->
-      <div id="shift-modal-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
-      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-      <!-- Modal Panel -->
-      <div class="relative inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full border border-slate-200">
-        <form id="shift-form">
-          <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 id="shift-modal-title" class="text-base font-semibold text-slate-900">Add Shift</h3>
-            <button type="button" id="btn-close-shift-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+<!-- SHIFT MODAL -->
+<div id="shift-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+  <div class="flex items-end sm:items-center justify-center min-h-screen p-3">
+    <div id="shift-backdrop" class="fixed inset-0 bg-slate-900/50"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg border border-slate-200 overflow-hidden">
+      <form id="shift-form">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 id="shift-title" class="text-base font-extrabold">Add Shift</h3>
+          <button type="button" id="btn-close-shift" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">×</button>
+        </div>
+        <div class="px-5 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
+          <input type="hidden" id="f-id"/>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Team Member</label>
+            <select id="f-member" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"></select>
           </div>
-
-          <div class="px-6 py-5 space-y-4">
-            <input type="hidden" id="shift-id" />
-
-            <!-- Team Member Select -->
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="shift-member" class="block text-xs font-medium text-slate-700 mb-1.5">Team Member</label>
-              <select id="shift-member" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent">
-                <!-- Populated dynamically -->
+              <label class="block text-xs font-bold mb-1.5">Start Date</label>
+              <input type="date" id="f-date" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1.5">Type</label>
+              <select id="f-type" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm">
+                <option value="custom">Day Shift (12–5)</option>
+                <option value="morning">Morning (8–4)</option>
+                <option value="evening">Evening (4–12)</option>
+                <option value="night">Night (12–8)</option>
+                <option value="oncall">On-Call (9–5)</option>
               </select>
             </div>
-
-            <!-- Date & Shift Type -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="shift-date" class="block text-xs font-medium text-slate-700 mb-1.5">Date</label>
-                <input type="date" id="shift-date" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1.5">Start</label><input type="time" id="f-start" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"/></div>
+            <div><label class="block text-xs font-bold mb-1.5">End</label><input type="time" id="f-end" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"/></div>
+          </div>
+          <div class="flex justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"><span class="text-slate-500">Duration</span><span id="f-duration" class="font-bold">5.0 hrs</span></div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">Notes (optional)</label>
+            <input type="text" id="f-notes" placeholder="e.g. Front desk, handover…" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"/>
+          </div>
+          <div id="repeat-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="f-repeat" class="w-4 h-4 accent-slate-900"/><span class="text-xs font-bold">Repeat — multiple days / weekly (calendar style)</span></label>
+            <div id="repeat-opts" class="hidden mt-3 space-y-3">
+              <div class="flex gap-1.5">
+                <button type="button" data-preset="weekdays" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-slate-300 rounded-md">Mon–Fri</button>
+                <button type="button" data-preset="all" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-slate-300 rounded-md">Every day</button>
+                <button type="button" data-preset="clear" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-slate-300 rounded-md">Clear</button>
               </div>
-
-              <div>
-                <label for="shift-type" class="block text-xs font-medium text-slate-700 mb-1.5">Shift Type</label>
-                <select id="shift-type" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent">
-                  <option value="morning">Morning (08:00 – 16:00)</option>
-                  <option value="evening">Evening (16:00 – 00:00)</option>
-                  <option value="night">Night (00:00 – 08:00)</option>
-                  <option value="oncall">On-Call (09:00 – 17:00)</option>
-                  <option value="custom">Day Shift (12:00 – 17:00)</option>
-                </select>
+              <div class="flex flex-wrap gap-1.5" id="repeat-days">
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="1" class="sr-only repeat-day"/> Mon</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="2" class="sr-only repeat-day"/> Tue</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="3" class="sr-only repeat-day"/> Wed</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="4" class="sr-only repeat-day"/> Thu</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="5" class="sr-only repeat-day"/> Fri</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="6" class="sr-only repeat-day"/> Sat</label>
+                <label class="chip-day px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg cursor-pointer"><input type="checkbox" value="0" class="sr-only repeat-day"/> Sun</label>
               </div>
-            </div>
-
-            <!-- Start & End Times -->
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label for="shift-start" class="block text-xs font-medium text-slate-700 mb-1.5">Start Time</label>
-                <input type="time" id="shift-start" required value="08:00" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
-              </div>
-              <div>
-                <label for="shift-end" class="block text-xs font-medium text-slate-700 mb-1.5">End Time</label>
-                <input type="time" id="shift-end" required value="16:00" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
-              </div>
-            </div>
-
-            <!-- Calculated Duration Indicator -->
-            <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
-              <span class="text-slate-500">Calculated Shift Duration</span>
-              <span id="shift-duration-preview" class="font-semibold text-slate-900">8.0 hrs</span>
-            </div>
-
-            <!-- Shift Notes -->
-            <div>
-              <label for="shift-notes" class="block text-xs font-medium text-slate-700 mb-1.5">Shift Notes <span class="text-slate-400 font-normal">(Optional)</span></label>
-              <textarea id="shift-notes" rows="2" placeholder="e.g., Handover lead, remote coverage, keyholder..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"></textarea>
-            </div>
-
-            <!-- Recurring / Multi-day (calendar-style) -->
-            <div id="repeat-section" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-3">
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="shift-repeat" class="w-4 h-4 accent-slate-900" />
-                <span class="text-xs font-semibold text-slate-800">Repeat this shift — multiple days / weekly</span>
-              </label>
-              <p class="text-[11px] text-slate-500 mt-1">Like a calendar: pick the days once, e.g. Mon, Tue, Thu, Fri 12pm–5pm, and it fills them all in for you. No adding day-by-day.</p>
-              <div id="repeat-options" class="hidden mt-3 space-y-3">
-                <div>
-                  <div class="flex gap-1.5 mb-2">
-                    <button type="button" data-repeat-preset="weekdays" class="px-2 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded-md">Mon–Fri</button>
-                    <button type="button" data-repeat-preset="all" class="px-2 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded-md">Every day</button>
-                    <button type="button" data-repeat-preset="clear" class="px-2 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded-md">Clear</button>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5" id="repeat-days">
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="1" class="sr-only repeat-day"> Mon</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="2" class="sr-only repeat-day"> Tue</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="3" class="sr-only repeat-day"> Wed</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="4" class="sr-only repeat-day"> Thu</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="5" class="sr-only repeat-day"> Fri</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="6" class="sr-only repeat-day"> Sat</label>
-                    <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg cursor-pointer has-[:checked]:bg-slate-900 has-[:checked]:text-white"><input type="checkbox" value="0" class="sr-only repeat-day"> Sun</label>
-                  </div>
-                </div>
-                <div>
-                  <label for="shift-repeat-weeks" class="block text-xs font-medium text-slate-700 mb-1.5">Repeat for how many weeks? (starting from the Date above)</label>
-                  <select id="shift-repeat-weeks" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    <option value="1">Just this week</option>
-                    <option value="4" selected>4 weeks</option>
-                    <option value="8">8 weeks</option>
-                    <option value="12">12 weeks</option>
-                  </select>
-                </div>
-                <p id="repeat-preview" class="text-[11px] font-medium text-slate-600"></p>
-              </div>
+              <select id="f-weeks" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="1">Just this week</option><option value="4" selected>4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option>
+              </select>
             </div>
           </div>
-
-          <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-            <button type="button" id="btn-delete-shift" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span>Delete Shift</span>
-            </button>
-            <div class="flex items-center gap-2 ml-auto">
-              <button type="button" id="btn-cancel-shift" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
-                Cancel
-              </button>
-              <button type="submit" class="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors shadow-xs">
-                Save Shift
-              </button>
-            </div>
+        </div>
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+          <button type="button" id="btn-delete" class="hidden px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg">Delete</button>
+          <div class="ml-auto flex gap-2">
+            <button type="button" id="btn-cancel" class="px-4 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-lg">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg">Save Shift</button>
           </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM MODAL -->
+<div id="team-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+  <div class="flex items-end sm:items-center justify-center min-h-screen p-3">
+    <div id="team-backdrop" class="fixed inset-0 bg-slate-900/50"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="text-base font-extrabold">Team Members</h3><button type="button" id="btn-close-team" class="text-slate-400 text-xl px-1">×</button></div>
+      <div class="px-5 py-4 space-y-4">
+        <form id="add-member-form" class="flex gap-2">
+          <input type="text" id="new-name" required placeholder="Full name…" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm"/>
+          <input type="text" id="new-role" placeholder="Role" class="w-24 border border-slate-300 rounded-lg px-3 py-2 text-sm"/>
+          <button type="submit" class="px-3 py-2 bg-slate-900 text-white text-sm font-bold rounded-lg">Add</button>
         </form>
+        <div id="team-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-64 overflow-y-auto"></div>
       </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end"><button type="button" id="btn-done-team" class="px-4 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg">Done</button></div>
     </div>
   </div>
+</div>
 
-  <!-- Modal: Manage Team Members -->
-  <div id="team-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="team-modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-      <div id="team-modal-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
-      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+<input type="file" id="import-file" accept="application/json,.json" class="hidden"/>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+<script>
+(function(){
+'use strict';
+const TYPES={custom:{label:'Day Shift',start:'12:00',end:'17:00',bg:'bg-violet-50',border:'border-violet-200',text:'text-violet-900',dot:'bg-violet-500'},morning:{label:'Morning',start:'08:00',end:'16:00',bg:'bg-amber-50',border:'border-amber-200',text:'text-amber-900',dot:'bg-amber-400'},evening:{label:'Evening',start:'16:00',end:'00:00',bg:'bg-sky-50',border:'border-sky-200',text:'text-sky-900',dot:'bg-sky-500'},night:{label:'Night',start:'00:00',end:'08:00',bg:'bg-indigo-50',border:'border-indigo-200',text:'text-indigo-900',dot:'bg-indigo-500'},oncall:{label:'On-Call',start:'09:00',end:'17:00',bg:'bg-emerald-50',border:'border-emerald-200',text:'text-emerald-900',dot:'bg-emerald-500'}};
+const COLORS=['bg-slate-800 text-white','bg-sky-700 text-white','bg-emerald-700 text-white','bg-amber-700 text-white','bg-indigo-700 text-white','bg-rose-700 text-white'];
+const DAYNAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const KEY='ticts-remake-v1';
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseIso(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=x.getDay();const diff=x.getDate()-day+(day===0?-6:1);return new Date(x.setDate(diff))}
+function dur(s,e){let a=+s.split(':')[0]*60+(+s.split(':')[1]);let b=+e.split(':')[0]*60+(+e.split(':')[1]);if(b<=a)b+=1440;return Math.round((b-a)/6)/10}
+function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')}
+function esc(s){const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML}
+function fmtParts(t){const[h,m]=t.split(':').map(Number);const suf=h>=12?'PM':'AM';const h12=h%12||12;return{label:m?h12+':'+String(m).padStart(2,'0'):''+h12,suf}}
+function rangeFmt(s,e){const a=fmtParts(s),b=fmtParts(e);return a.suf===b.suf?a.label+'–'+b.label+' '+a.suf:a.label+' '+a.suf+' – '+b.label+' '+b.suf}
+function toast(msg){const c=document.getElementById('toasts');const el=document.createElement('div');el.className='bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg';el.textContent=msg;c.appendChild(el);setTimeout(()=>el.remove(),3200)}
 
-      <div class="relative inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full border border-slate-200">
-        <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 id="team-modal-title" class="text-base font-semibold text-slate-900">Team Members</h3>
-          <button type="button" id="btn-close-team-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
+function seedData(){
+  const members=[
+    {id:'m_ary',name:'Ary',role:'Staff',colorIdx:0},
+    {id:'m_noorani',name:'Noorani',role:'Staff',colorIdx:1},
+    {id:'m_ehsan',name:'Ehsan',role:'Staff — to confirm',colorIdx:2},
+    {id:'m_alam',name:'Alam',role:'Staff',colorIdx:3},
+    {id:'m_aiman',name:'Aiman',role:'Staff — to confirm',colorIdx:4},
+    {id:'m_reyan',name:'Reyan',role:'Staff — to confirm',colorIdx:5}
+  ];
+  const patterns=[
+    {id:'m_ary',days:[1,2,4,5],start:'12:00',end:'17:00'},
+    {id:'m_noorani',days:[1,2,3,4,5],start:'12:00',end:'17:00'},
+    {id:'m_alam',days:[1,2,3,4,5],start:'12:00',end:'18:00'}
+  ];
+  const shifts=[];const start=monday(new Date());
+  patterns.forEach(p=>{for(let w=0;w<4;w++){p.days.forEach(dow=>{const day=addDays(start,w*7+(dow===0?6:dow-1));shifts.push({id:'s_'+p.id+'_'+w+'_'+dow,memberId:p.id,date:iso(day),type:'custom',start:p.start,end:p.end,notes:''})})}});
+  return{members,shifts};
+}
+let state={view:'overview',weekStart:monday(new Date()),selectedMember:null,members:[],shifts:[]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({members:state.members,shifts:state.shifts}))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.members)&&Array.isArray(d.shifts)){state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;return}}}catch(e){} const s=seedData();state.members=s.members;state.shifts=s.shifts;state.selectedMember='m_ary';save()}
+load();
 
-        <div class="px-6 py-5 space-y-4">
-          <!-- Add Member Form -->
-          <form id="add-member-form" class="flex gap-2">
-            <input type="text" id="new-member-name" required placeholder="Full name..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-            <input type="text" id="new-member-role" placeholder="Role (e.g. Lead)" class="w-28 sm:w-32 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-            <button type="submit" class="px-3.5 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition-colors shrink-0">
-              Add
-            </button>
-          </form>
+function weekDays(){return Array.from({length:7},(_,i)=>addDays(state.weekStart,i))}
+function weekShifts(){const ds=weekDays();const a=iso(ds[0]),b=iso(ds[6]);return state.shifts.filter(s=>s.date>=a&&s.date<=b)}
+function memberById(id){return state.members.find(m=>m.id===id)||{name:'Unassigned',role:'',colorIdx:0}}
+function statsFor(memberId,shifts){const list=shifts.filter(s=>s.memberId===memberId);const hours=Math.round(list.reduce((x,s)=>x+dur(s.start,s.end),0)*10)/10;const days=new Set(list.map(s=>s.date)).size;return{hours,count:list.length,days,list}}
 
-          <!-- Current Team List -->
-          <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto border border-slate-200 rounded-xl" id="team-management-list">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
+function patternText(memberId){
+  const list=weekShifts().filter(s=>s.memberId===memberId);
+  if(!list.length)return 'No shifts this week';
+  const byKey={};list.forEach(s=>{const k=s.start+'-'+s.end;byKey[k]=byKey[k]||[];const dow=parseIso(s.date).getDay();byKey[k].push(dow===0?6:dow-1)});
+  return Object.entries(byKey).map(([k,dows])=>{const[a,b]=k.split('-');const days=[...new Set(dows)].sort((x,y)=>x-y).map(i=>DAYNAMES[i]).join(', ');return days+' · '+rangeFmt(a,b)}).join('  |  ');
+}
 
-        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-          <button type="button" id="btn-done-team" class="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors">
-            Done
-          </button>
-        </div>
+function render(){
+  save();
+  const ds=weekDays();
+  document.getElementById('week-label').textContent=ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.querySelectorAll('.view-tab').forEach(b=>{const active=b.dataset.view===state.view;b.className='view-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap '+(active?'bg-white text-slate-900':'bg-white/10 text-white')});
+  ['overview','everyone','person'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',state.view!==v));
+  renderOverview();renderEveryone();renderPerson();
+  if(window.lucide)lucide.createIcons();
+}
+function renderOverview(){
+  const shifts=weekShifts();
+  const totalHrs=Math.round(shifts.reduce((x,s)=>x+dur(s.start,s.end),0)*10)/10;
+  const activeStaff=new Set(shifts.map(s=>s.memberId)).size;
+  const perDay=weekDays().map(d=>{const list=shifts.filter(s=>s.date===iso(d));return{date:d,list,hours:list.reduce((x,s)=>x+dur(s.start,s.end),0)}});
+  const busiest=perDay.reduce((a,b)=>b.hours>a.hours?b:a,perDay[0]||{hours:0});
+  const avg=activeStaff?Math.round(totalHrs/activeStaff*10)/10:0;
+  const kpis=[
+    {label:'Total Staff Hours',value:totalHrs+'h',sub:'scheduled this week'},
+    {label:'Total Shifts',value:shifts.length,sub:'across the team'},
+    {label:'Staff Scheduled',value:activeStaff+' / '+state.members.length,sub:'avg '+avg+'h per person'},
+    {label:'Busiest Day',value:busiest.date?DAYNAMES[(busiest.date.getDay()+6)%7]:'—',sub:(Math.round(busiest.hours*10)/10)+'h scheduled'}
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="card p-4"><div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">${k.label}</div><div class="text-2xl sm:text-3xl font-extrabold mt-1">${k.value}</div><div class="text-[11px] text-slate-400 mt-0.5">${k.sub}</div></div>`).join('');
+  const sorted=[...state.members].sort((a,b)=>statsFor(b.id,shifts).hours-statsFor(a.id,shifts).hours);
+  document.getElementById('staff-hours').innerHTML=sorted.map(m=>{const st=statsFor(m.id,shifts);const pct=Math.min(100,Math.round(st.hours/40*100));const col=COLORS[m.colorIdx%COLORS.length];const badge=st.hours===0?'<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">TO CONFIRM</span>':st.hours>=40?'<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">40h+</span>':'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">SCHEDULED</span>';
+    return `<button type="button" data-person="${m.id}" class="w-full text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-3 transition-colors">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full ${col} text-xs font-extrabold flex items-center justify-center shrink-0">${esc(initials(m.name))}</span>
+        <div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-extrabold truncate">${esc(m.name)}</span>${badge}</div><div class="text-[11px] text-slate-500 truncate">${esc(patternText(m.id))}</div></div>
+        <div class="text-right shrink-0"><div class="text-lg font-extrabold leading-none">${st.hours}h</div><div class="text-[10px] text-slate-400 mt-1">${st.count} shifts · ${st.days} days</div></div>
       </div>
+      <div class="w-full h-2 bg-slate-200 rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-slate-900 rounded-full" style="width:${pct}%"></div></div>
+    </button>`}).join('');
+  document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{state.selectedMember=b.dataset.person;state.view='person';render()}));
+  const need=state.members.filter(m=>statsFor(m.id,shifts).hours===0);
+  document.getElementById('needs-confirm').innerHTML=need.length?need.map(m=>`<div class="flex items-center gap-2.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5"><span class="w-7 h-7 rounded-full ${COLORS[m.colorIdx%COLORS.length]} text-[10px] font-extrabold flex items-center justify-center shrink-0">${esc(initials(m.name))}</span><div class="min-w-0"><div class="text-xs font-extrabold">${esc(m.name)}</div><div class="text-[11px] text-amber-700">No confirmed schedule yet — manager to confirm days &amp; times.</div></div></div>`).join(''):'<p class="text-xs text-emerald-600 font-semibold">Everyone has a schedule this week ✓</p>';
+  document.getElementById('coverage').innerHTML=perDay.map((d,i)=>{const today=iso(new Date())===iso(d.date);return `<div class="rounded-xl border ${today?'border-slate-900 bg-slate-900 text-white':'border-slate-200 bg-slate-50'} p-3 min-h-[110px]">
+    <div class="flex items-baseline justify-between"><span class="text-xs font-extrabold uppercase">${DAYNAMES[i]}</span><span class="text-[11px] ${today?'text-slate-300':'text-slate-400'}">${d.date.getDate()}</span></div>
+    <div class="text-sm font-extrabold mt-1">${Math.round(d.hours*10)/10}h · ${new Set(d.list.map(s=>s.memberId)).size} staff</div>
+    <div class="space-y-1 mt-2">${d.list.length?d.list.sort((a,b)=>a.start.localeCompare(b.start)).map(s=>`<div class="text-[11px] ${today?'':'text-slate-600'} truncate"><b>${esc(memberById(s.memberId).name)}</b> ${rangeFmt(s.start,s.end)}</div>`).join(''):`<div class="text-[11px] ${today?'text-slate-300':'text-rose-500 font-semibold'}">No coverage</div>`}</div>
+  </div>`}).join('');
+}
+function shiftCard(s,compact){
+  const m=memberById(s.memberId);const ty=TYPES[s.type]||TYPES.custom;const col=COLORS[m.colorIdx%COLORS.length];
+  return `<div data-edit="${s.id}" class="p-2 rounded-lg border overflow-hidden min-w-0 ${ty.bg} ${ty.border} cursor-pointer hover:brightness-95">
+    <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 h-5 rounded-full ${col} text-[9px] font-extrabold flex items-center justify-center shrink-0">${esc(initials(m.name))}</span><span class="text-xs font-extrabold ${ty.text} truncate">${esc(m.name)}</span></div>
+    <div class="mt-1 text-[11px] font-bold ${ty.text} whitespace-nowrap overflow-hidden text-ellipsis">${rangeFmt(s.start,s.end)}</div>
+    ${compact?'':`<div class="text-[10px] ${ty.text} opacity-75">${ty.label} · ${dur(s.start,s.end)}h</div>`}
+    ${s.notes?`<div class="text-[10px] ${ty.text} opacity-75 truncate mt-0.5">${esc(s.notes)}</div>`:''}
+  </div>`;
+}
+function bindCards(root){root.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();openShift(state.shifts.find(s=>s.id===el.dataset.edit))}))}
+function renderEveryone(){
+  const shifts=weekShifts();const ds=weekDays();const todayIso=iso(new Date());
+  const wrap=document.getElementById('everyone-grid');
+  wrap.innerHTML=ds.map((d,i)=>{const list=shifts.filter(s=>s.date===iso(d)).sort((a,b)=>a.start.localeCompare(b.start));const isToday=iso(d)===todayIso;
+    return `<div class="card overflow-hidden flex flex-col min-h-[150px]" data-day="${iso(d)}">
+      <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between ${isToday?'bg-slate-900 text-white':''}"><span class="text-[11px] font-extrabold uppercase tracking-wider ${isToday?'':'text-slate-400'}">${DAYNAMES[i]}</span><span class="text-sm font-extrabold ${isToday?'bg-white text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-xs':''}">${d.getDate()}</span></div>
+      <div class="p-2 space-y-2 flex-1 cursor-pointer" data-add-day="${iso(d)}">${list.length?list.map(s=>shiftCard(s,false)).join(''):'<div class="h-full min-h-[60px] flex items-center justify-center text-[11px] text-slate-300 font-semibold">+ Add shift</div>'}</div>
+    </div>`}).join('');
+  bindCards(wrap);
+  wrap.querySelectorAll('[data-add-day]').forEach(el=>el.addEventListener('click',()=>openShift(null,el.dataset.addDay)));
+}
+function renderPerson(){
+  const list=document.getElementById('person-list');
+  if(!state.members.find(m=>m.id===state.selectedMember))state.selectedMember=state.members[0]?state.members[0].id:null;
+  const shiftsAll=weekShifts();
+  list.innerHTML=state.members.map(m=>{const st=statsFor(m.id,shiftsAll);const active=m.id===state.selectedMember;const col=COLORS[m.colorIdx%COLORS.length];
+    return `<button type="button" data-person2="${m.id}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left shrink-0 lg:w-full ${active?'bg-slate-900 text-white border-slate-900':'bg-white border-slate-200 hover:bg-slate-50'}">
+      <span class="w-8 h-8 rounded-full ${col} text-[10px] font-extrabold flex items-center justify-center shrink-0">${esc(initials(m.name))}</span>
+      <span class="min-w-0"><span class="block text-xs font-extrabold truncate">${esc(m.name)}</span><span class="block text-[10px] ${active?'text-slate-300':'text-slate-400'}">${st.hours}h · ${st.count} shifts this week</span></span>
+    </button>`}).join('');
+  list.querySelectorAll('[data-person2]').forEach(b=>b.addEventListener('click',()=>{state.selectedMember=b.dataset.person2;render()}));
+  const detail=document.getElementById('person-detail');
+  const m=state.members.find(x=>x.id===state.selectedMember);
+  if(!m){detail.innerHTML='<div class="card p-5 text-sm text-slate-400">Add a team member first.</div>';return}
+  const st=statsFor(m.id,shiftsAll);const col=COLORS[m.colorIdx%COLORS.length];const ds=weekDays();
+  const future=state.shifts.filter(s=>s.memberId===m.id&&s.date>=iso(new Date())).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)).slice(0,12);
+  detail.innerHTML=`
+  <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="w-12 h-12 rounded-full ${col} text-sm font-extrabold flex items-center justify-center">${esc(initials(m.name))}</span>
+      <div class="mr-auto min-w-0"><div class="text-lg font-extrabold truncate">${esc(m.name)}</div><div class="text-xs text-slate-300 truncate">${esc(m.role||'Team Member')}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(patternText(m.id))}</div></div>
+      <button type="button" id="btn-add-for" class="px-3 py-2 text-xs font-bold bg-white text-slate-900 rounded-lg">+ Add Shift for ${esc(m.name.split(' ')[0])}</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+      <div class="bg-white/10 rounded-xl py-2.5"><div class="text-lg font-extrabold">${st.hours}h</div><div class="text-[10px] text-slate-300">Hours this week</div></div>
+      <div class="bg-white/10 rounded-xl py-2.5"><div class="text-lg font-extrabold">${st.count}</div><div class="text-[10px] text-slate-300">Shifts this week</div></div>
+      <div class="bg-white/10 rounded-xl py-2.5"><div class="text-lg font-extrabold">${st.days}</div><div class="text-[10px] text-slate-300">Days worked</div></div>
     </div>
   </div>
-
-  <!-- Toast Notification Container (Replaces alert()) -->
-  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-4"><p id="save-status" class="text-[11px] text-slate-400">✓ Auto-saved on this device — your shifts survive a refresh. Use Share / Export → Backup to share the same schedule with the team.</p></div>
-  <input type="file" id="import-file" accept="application/json,.json" class="hidden" />
-  <!-- Toast Notification Container (Replaces alert()) -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Hidden textarea for safe clipboard fallback -->
-  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
-
-  <script>
-    /**
-     * Roster — Minimal TIC Team Work Shiftsr
-     * Self-contained state, date utilities, rendering, and export logic.
-     */
-    (function () {
-      'use strict';
-
-      // --- Shift Type Configuration ---
-      const SHIFT_TYPES = {
-        morning: {
-          label: 'Morning',
-          defaultStart: '08:00',
-          defaultEnd: '16:00',
-          badgeBg: 'bg-amber-50',
-          badgeBorder: 'border-amber-200/80',
-          badgeText: 'text-amber-900',
-          dotColor: 'bg-amber-400',
-          subText: 'text-amber-700'
-        },
-        evening: {
-          label: 'Evening',
-          defaultStart: '16:00',
-          defaultEnd: '00:00',
-          badgeBg: 'bg-sky-50',
-          badgeBorder: 'border-sky-200/80',
-          badgeText: 'text-sky-900',
-          dotColor: 'bg-sky-500',
-          subText: 'text-sky-700'
-        },
-        night: {
-          label: 'Night',
-          defaultStart: '00:00',
-          defaultEnd: '08:00',
-          badgeBg: 'bg-indigo-50',
-          badgeBorder: 'border-indigo-200/80',
-          badgeText: 'text-indigo-900',
-          dotColor: 'bg-indigo-500',
-          subText: 'text-indigo-700'
-        },
-        oncall: {
-          label: 'On-Call',
-          defaultStart: '09:00',
-          defaultEnd: '17:00',
-          badgeBg: 'bg-emerald-50',
-          badgeBorder: 'border-emerald-200/80',
-          badgeText: 'text-emerald-900',
-          dotColor: 'bg-emerald-500',
-          subText: 'text-emerald-700'
-        },
-        custom: {
-          label: 'Day Shift',
-          defaultStart: '12:00',
-          defaultEnd: '17:00',
-          badgeBg: 'bg-violet-50',
-          badgeBorder: 'border-violet-200/80',
-          badgeText: 'text-violet-900',
-          dotColor: 'bg-violet-500',
-          subText: 'text-violet-700'
-        }
-      };
-
-      const AVATAR_COLORS = [
-        'bg-slate-800 text-white',
-        'bg-sky-700 text-white',
-        'bg-emerald-700 text-white',
-        'bg-amber-700 text-white',
-        'bg-indigo-700 text-white',
-        'bg-rose-700 text-white'
-      ];
-
-      // --- Date Helper Functions ---
-      function toISODate(date) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-
-      function parseISODate(isoStr) {
-        const [y, m, d] = isoStr.split('-').map(Number);
-        return new Date(y, m - 1, d);
-      }
-
-      function addDays(date, days) {
-        const result = new Date(date);
-        result.setDate(result.getDate() + days);
-        return result;
-      }
-
-      // Returns Monday of the week for a given date
-      function getStartOfWeek(date) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const day = d.getDay();
-        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-        return new Date(d.setDate(diff));
-      }
-
-      function calculateDurationHours(startTime, endTime) {
-        if (!startTime || !endTime) return 0;
-        const [sh, sm] = startTime.split(':').map(Number);
-        const [eh, em] = endTime.split(':').map(Number);
-        let startMins = sh * 60 + sm;
-        let endMins = eh * 60 + em;
-        if (endMins <= startMins) {
-          endMins += 24 * 60; // Overnight shift support
-        }
-        return Math.round(((endMins - startMins) / 60) * 10) / 10;
-      }
-
-      function getInitials(name) {
-        return name
-          .split(' ')
-          .filter(Boolean)
-          .slice(0, 2)
-          .map(part => part[0].toUpperCase())
-          .join('');
-      }
-
-      // --- Initial Application State ---
-      const today = new Date();
-      const currentWeekStart = getStartOfWeek(today);
-
-      const state = {
-        viewMode: 'week', // 'week' | 'month'
-        currentDate: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
-        filterMemberId: 'all',
-        filterShiftType: 'all',
-        members: [
-          { id: 'm1', name: 'Elena Vance', role: 'Shift Lead', colorIdx: 0 },
-          { id: 'm2', name: 'Marcus Chen', role: 'Operations', colorIdx: 1 },
-          { id: 'm3', name: 'Priya Patel', role: 'Support Specialist', colorIdx: 2 },
-          { id: 'm4', name: 'Liam O’Connor', role: 'Systems Engineer', colorIdx: 4 }
-        ],
-        shifts: [
-          {
-            id: 's1',
-            memberId: 'm1',
-            date: toISODate(currentWeekStart),
-            type: 'morning',
-            start: '08:00',
-            end: '16:00',
-            notes: 'Weekly kickoff & floor coverage'
-          },
-          {
-            id: 's2',
-            memberId: 'm2',
-            date: toISODate(currentWeekStart),
-            type: 'evening',
-            start: '16:00',
-            end: '00:00',
-            notes: 'Client escalation queue'
-          },
-          {
-            id: 's3',
-            memberId: 'm3',
-            date: toISODate(addDays(currentWeekStart, 1)),
-            type: 'morning',
-            start: '08:00',
-            end: '16:00',
-            notes: ''
-          },
-          {
-            id: 's4',
-            memberId: 'm4',
-            date: toISODate(addDays(currentWeekStart, 1)),
-            type: 'oncall',
-            start: '09:00',
-            end: '17:00',
-            notes: 'Infrastructure standby'
-          },
-          {
-            id: 's5',
-            memberId: 'm1',
-            date: toISODate(addDays(currentWeekStart, 2)),
-            type: 'morning',
-            start: '08:00',
-            end: '16:00',
-            notes: ''
-          },
-          {
-            id: 's6',
-            memberId: 'm2',
-            date: toISODate(addDays(currentWeekStart, 3)),
-            type: 'night',
-            start: '00:00',
-            end: '08:00',
-            notes: 'Scheduled maintenance window'
-          },
-          {
-            id: 's7',
-            memberId: 'm3',
-            date: toISODate(addDays(currentWeekStart, 4)),
-            type: 'evening',
-            start: '15:00',
-            end: '23:00',
-            notes: 'Friday closing handover'
-          },
-          {
-            id: 's8',
-            memberId: 'm4',
-            date: toISODate(addDays(currentWeekStart, 5)),
-            type: 'oncall',
-            start: '10:00',
-            end: '18:00',
-            notes: 'Weekend remote triage'
-          }
-        ]
-      };
-
-      // --- Persistence (FIXED: data now survives refresh, saved on this device) ---
-      const STORAGE_KEY = 'tic-roster-v1';
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ members: state.members, shifts: state.shifts })); } catch(e) {}
-      }
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) { saveState(); return; }
-          const data = JSON.parse(raw);
-          if (Array.isArray(data.members) && Array.isArray(data.shifts)) { state.members = data.members; state.shifts = data.shifts; }
-        } catch(e) { /* corrupted storage: keep seed data */ }
-      }
-      loadState();
-
-      // --- UI Notification Toast ---
-      function showToast(message, type = 'neutral') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-        const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
-        const iconColor = type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-rose-400' : 'text-slate-300';
-
-        toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-800 transform transition-all duration-200 translate-y-2 opacity-0';
-        toast.innerHTML = `
-          <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
-          <span>${escapeHTML(message)}</span>
-        `;
-        container.appendChild(toast);
-        lucide.createIcons({ root: toast });
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        });
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 200);
-        }, 3000);
-      }
-
-      function escapeHTML(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-      }
-
-      // --- Date Range Computation ---
-      function getVisibleDateRange() {
-        if (state.viewMode === 'week') {
-          const start = getStartOfWeek(state.currentDate);
-          const days = [];
-          for (let i = 0; i < 7; i++) {
-            days.push(addDays(start, i));
-          }
-          return {
-            start,
-            end: days[6],
-            days
-          };
-        } else {
-          // Month grid (Monday to Sunday aligned)
-          const year = state.currentDate.getFullYear();
-          const month = state.currentDate.getMonth();
-          const firstOfMonth = new Date(year, month, 1);
-          const lastOfMonth = new Date(year, month + 1, 0);
-          const gridStart = getStartOfWeek(firstOfMonth);
-          const days = [];
-          let cursor = new Date(gridStart);
-          while (days.length < 35 || cursor <= lastOfMonth) {
-            if (days.length >= 42) break;
-            days.push(new Date(cursor));
-            cursor = addDays(cursor, 1);
-            if (days.length % 7 === 0 && cursor > lastOfMonth) break;
-          }
-          return {
-            start: firstOfMonth,
-            end: lastOfMonth,
-            gridStart: days[0],
-            gridEnd: days[days.length - 1],
-            days
-          };
-        }
-      }
-
-      function getFilteredShifts(rangeStartISO, rangeEndISO) {
-        return state.shifts.filter(shift => {
-          if (rangeStartISO && shift.date < rangeStartISO) return false;
-          if (rangeEndISO && shift.date > rangeEndISO) return false;
-          if (state.filterMemberId !== 'all' && shift.memberId !== state.filterMemberId) return false;
-          if (state.filterShiftType !== 'all' && shift.type !== state.filterShiftType) return false;
-          return true;
-        });
-      }
-
-      // --- Rendering Functions ---
-      function renderPeriodLabel() {
-        const labelEl = document.getElementById('current-period-label');
-        const badgeEl = document.getElementById('summary-period-badge');
-
-        if (state.viewMode === 'week') {
-          const { start, end } = getVisibleDateRange();
-          const startFmt = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-          const endFmt = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-          labelEl.textContent = `${startFmt} – ${endFmt}`;
-          badgeEl.textContent = 'Visible Week';
-        } else {
-          labelEl.textContent = state.currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-          badgeEl.textContent = 'Visible Month';
-        }
-      }
-
-      function renderMemberSelects() {
-        const filterSelect = document.getElementById('filter-member');
-        const currentFilter = filterSelect.value;
-        filterSelect.innerHTML = '<option value="all">All Team Members</option>';
-        state.members.forEach(m => {
-          const opt = document.createElement('option');
-          opt.value = m.id;
-          opt.textContent = m.name;
-          filterSelect.appendChild(opt);
-        });
-        filterSelect.value = state.members.some(m => m.id === currentFilter) ? currentFilter : 'all';
-
-        const modalSelect = document.getElementById('shift-member');
-        modalSelect.innerHTML = '';
-        state.members.forEach(m => {
-          const opt = document.createElement('option');
-          opt.value = m.id;
-          opt.textContent = `${m.name}${m.role ? ` (${m.role})` : ''}`;
-          modalSelect.appendChild(opt);
-        });
-      }
-
-      function renderCalendar() {
-        const container = document.getElementById('calendar-container');
-        const range = getVisibleDateRange();
-        const todayISO = toISODate(new Date());
-
-        const rangeStartISO = toISODate(range.days[0]);
-        const rangeEndISO = toISODate(range.days[range.days.length - 1]);
-        const visibleShifts = getFilteredShifts(rangeStartISO, rangeEndISO);
-
-        // Group shifts by ISO date
-        const shiftsByDate = {};
-        visibleShifts.forEach(s => {
-          if (!shiftsByDate[s.date]) shiftsByDate[s.date] = [];
-          shiftsByDate[s.date].push(s);
-        });
-
-        // Sort shifts within each day by start time
-        Object.values(shiftsByDate).forEach(list => {
-          list.sort((a, b) => a.start.localeCompare(b.start));
-        });
-
-        if (state.viewMode === 'week') {
-          renderWeekGrid(container, range.days, shiftsByDate, todayISO);
-        } else {
-          renderMonthGrid(container, range.days, shiftsByDate, todayISO);
-        }
-
-        lucide.createIcons({ root: container });
-      }
-
-      function renderWeekGrid(container, days, shiftsByDate, todayISO) {
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-        let html = `
-          <div class="grid grid-cols-1 md:grid-cols-7 divide-y md:divide-y-0 md:divide-x divide-slate-200 flex-1">
-        `;
-
-        days.forEach((dayObj, idx) => {
-          const iso = toISODate(dayObj);
-          const isToday = iso === todayISO;
-          const dayShifts = shiftsByDate[iso] || [];
-
-          html += `
-            <div class="flex flex-col min-h-[140px] md:min-h-[460px] bg-white hover:bg-slate-50/40 transition-colors group" data-date="${iso}">
-              <!-- Day Header -->
-              <div class="px-3 py-2.5 border-b border-slate-100 flex items-center justify-between ${isToday ? 'bg-slate-900/[0.03]' : ''}">
-                <div class="flex items-center gap-2 md:flex-col md:items-start md:gap-0.5">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider ${isToday ? 'text-slate-900' : 'text-slate-400'}">
-                    ${dayNames[idx]}
-                  </span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-semibold ${isToday ? 'bg-slate-900 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs' : 'text-slate-800'}">
-                      ${dayObj.getDate()}
-                    </span>
-                    <span class="text-xs text-slate-400 md:hidden">
-                      ${dayObj.toLocaleDateString('en-US', { month: 'short' })}
-                    </span>
-                  </div>
-                </div>
-                <button type="button" data-action="quick-add" data-date="${iso}" title="Add shift on ${iso}" class="opacity-100 md:opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 transition-all">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <!-- Shift Cards Stack -->
-              <div class="p-2 space-y-2 flex-1 cursor-pointer" data-action="cell-click" data-date="${iso}">
-                ${dayShifts.length === 0 ? `
-                  <div class="h-full min-h-[60px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                    <span class="text-[11px] text-slate-400 font-medium">+ Add shift</span>
-                  </div>
-                ` : dayShifts.map(shift => renderShiftCard(shift, false)).join('')}
-              </div>
-            </div>
-          `;
-        });
-
-        html += `</div>`;
-        container.innerHTML = html;
-      }
-
-      function renderMonthGrid(container, days, shiftsByDate, todayISO) {
-        const activeMonth = state.currentDate.getMonth();
-        const headers = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-        let html = `
-          <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50/70">
-            ${headers.map(h => `
-              <div class="py-2 px-2 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                ${h}
-              </div>
-            `).join('')}
-          </div>
-          <div class="grid grid-cols-7 divide-x divide-y divide-slate-200 flex-1">
-        `;
-
-        days.forEach(dayObj => {
-          const iso = toISODate(dayObj);
-          const isToday = iso === todayISO;
-          const isCurrentMonth = dayObj.getMonth() === activeMonth;
-          const dayShifts = shiftsByDate[iso] || [];
-
-          html += `
-            <div class="min-h-[100px] sm:min-h-[120px] p-1.5 sm:p-2 flex flex-col transition-colors group cursor-pointer ${isCurrentMonth ? 'bg-white hover:bg-slate-50/60' : 'bg-slate-50/60 text-slate-400 hover:bg-slate-100/60'}" data-action="cell-click" data-date="${iso}">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium ${isToday ? 'bg-slate-900 text-white w-6 h-6 rounded-full inline-flex items-center justify-center font-semibold' : isCurrentMonth ? 'text-slate-700' : 'text-slate-400'}">
-                  ${dayObj.getDate()}
-                </span>
-                <button type="button" data-action="quick-add" data-date="${iso}" class="opacity-0 group-hover:opacity-100 p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 transition-all">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-              <div class="space-y-1 flex-1 overflow-y-auto max-h-[110px]">
-                ${dayShifts.map(shift => renderShiftCard(shift, true)).join('')}
-              </div>
-            </div>
-          `;
-        });
-
-        html += `</div>`;
-        container.innerHTML = html;
-      }
-
-      function fmtTimeParts(timeStr) {
-        const [hRaw, mRaw] = String(timeStr || '00:00').split(':').map(Number);
-        const suffix = hRaw >= 12 ? 'PM' : 'AM';
-        const h12 = hRaw % 12 || 12;
-        return { label: mRaw ? `${h12}:${String(mRaw).padStart(2,'0')}` : `${h12}`, suffix };
-      }
-      function formatRangeShort(start, end) {
-        const a = fmtTimeParts(start), b = fmtTimeParts(end);
-        if (a.suffix === b.suffix) return `${a.label}–${b.label} ${a.suffix}`;
-        return `${a.label} ${a.suffix} – ${b.label} ${b.suffix}`;
-      }
-
-      function renderShiftCard(shift, compact) {
-        const member = state.members.find(m => m.id === shift.memberId) || { name: 'Unassigned', colorIdx: 0 };
-        const style = SHIFT_TYPES[shift.type] || SHIFT_TYPES.morning;
-        const avatarColor = AVATAR_COLORS[member.colorIdx % AVATAR_COLORS.length];
-
-        if (compact) {
-          return `
-            <div data-action="edit-shift" data-shift-id="${shift.id}" class="px-1.5 py-1 rounded-md border overflow-hidden ${style.badgeBg} ${style.badgeBorder} ${style.badgeText} leading-tight cursor-pointer hover:brightness-95 transition-all">
-              <div class="flex items-center gap-1 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full ${style.dotColor} shrink-0"></span>
-                <span class="font-semibold truncate text-[11px]">${escapeHTML(member.name.split(' ')[0])}</span>
-              </div>
-              <div class="text-[10px] opacity-80 whitespace-nowrap overflow-hidden text-ellipsis pl-2.5">${formatRangeShort(shift.start, shift.end)}</div>
-            </div>
-          `;
-        }
-
-        return `
-          <div data-action="edit-shift" data-shift-id="${shift.id}" class="p-2 rounded-lg border overflow-hidden min-w-0 ${style.badgeBg} ${style.badgeBorder} cursor-pointer hover:shadow-sm hover:brightness-[0.98] transition-all">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-6 h-6 rounded-full ${avatarColor} text-[10px] font-bold flex items-center justify-center shrink-0">
-                ${escapeHTML(getInitials(member.name))}
-              </span>
-              <span class="text-[13px] font-bold ${style.badgeText} truncate min-w-0">
-                ${escapeHTML(member.name)}
-              </span>
-            </div>
-            <div class="mt-1.5 text-[12px] font-semibold ${style.badgeText} whitespace-nowrap overflow-hidden text-ellipsis tabular-nums">
-              ${formatRangeShort(shift.start, shift.end)}
-            </div>
-            <div class="mt-0.5 flex items-center gap-1 text-[10px] font-medium ${style.subText}">
-              <span class="w-1.5 h-1.5 rounded-full ${style.dotColor} shrink-0"></span>
-              <span class="truncate">${style.label} &middot; ${calculateDurationHours(shift.start, shift.end)}h</span>
-            </div>
-            ${shift.notes ? `
-              <p class="mt-1.5 text-[11px] ${style.subText} opacity-90 line-clamp-2 leading-snug border-t ${style.badgeBorder} pt-1 break-words">
-                ${escapeHTML(shift.notes)}
-              </p>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      function renderSummarySidebar() {
-        const range = getVisibleDateRange();
-        const startISO = toISODate(range.start);
-        const endISO = toISODate(range.end);
-        const periodShifts = getFilteredShifts(startISO, endISO);
-
-        let totalHours = 0;
-        const hoursByMember = {};
-        const countByMember = {};
-
-        state.members.forEach(m => {
-          hoursByMember[m.id] = 0;
-          countByMember[m.id] = 0;
-        });
-
-        periodShifts.forEach(s => {
-          const hrs = calculateDurationHours(s.start, s.end);
-          totalHours += hrs;
-          if (hoursByMember[s.memberId] !== undefined) {
-            hoursByMember[s.memberId] += hrs;
-            countByMember[s.memberId] += 1;
-          }
-        });
-
-        document.getElementById('stat-total-hours').textContent = `${Math.round(totalHours * 10) / 10}h`;
-        document.getElementById('stat-total-shifts').textContent = periodShifts.length;
-
-        const listEl = document.getElementById('member-hours-list');
-        const targetHours = state.viewMode === 'week' ? 40 : 160;
-
-        if (state.members.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No team members configured.</p>`;
-          return;
-        }
-
-        listEl.innerHTML = state.members.map(member => {
-          const hrs = Math.round((hoursByMember[member.id] || 0) * 10) / 10;
-          const shiftsCount = countByMember[member.id] || 0;
-          const pct = Math.min(100, Math.round((hrs / targetHours) * 100));
-          const avatarColor = AVATAR_COLORS[member.colorIdx % AVATAR_COLORS.length];
-
-          return `
-            <div class="pt-2.5 first:pt-0 border-t first:border-t-0 border-slate-100">
-              <div class="flex items-center justify-between mb-1.5">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 rounded-full ${avatarColor} text-[10px] font-semibold flex items-center justify-center shrink-0">
-                    ${escapeHTML(getInitials(member.name))}
-                  </span>
-                  <div class="truncate">
-                    <div class="text-xs font-medium text-slate-800 truncate">${escapeHTML(member.name)}</div>
-                    <div class="text-[11px] text-slate-400 truncate">${shiftsCount} shift${shiftsCount === 1 ? '' : 's'}</div>
-                  </div>
-                </div>
-                <span class="text-xs font-semibold text-slate-900 tabular-nums ml-2">${hrs}h</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-slate-800 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderTeamManagementList() {
-        const listEl = document.getElementById('team-management-list');
-        if (state.members.length === 0) {
-          listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No team members yet. Add someone above.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = state.members.map(m => {
-          const avatarColor = AVATAR_COLORS[m.colorIdx % AVATAR_COLORS.length];
-          return `
-            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-7 h-7 rounded-full ${avatarColor} text-xs font-semibold flex items-center justify-center shrink-0">
-                  ${escapeHTML(getInitials(m.name))}
-                </span>
-                <div class="truncate">
-                  <div class="text-sm font-medium text-slate-900 truncate">${escapeHTML(m.name)}</div>
-                  <div class="text-xs text-slate-500 truncate">${escapeHTML(m.role || 'Team Member')}</div>
-                </div>
-              </div>
-              <button type="button" data-action="remove-member" data-member-id="${m.id}" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove member">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        lucide.createIcons({ root: listEl });
-      }
-
-      function renderMemberChips() {
-        const wrap = document.getElementById('member-chips');
-        if (!wrap) return;
-        const allActive = state.filterMemberId === 'all';
-        let html = `<button type="button" data-member-chip="all" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border text-xs font-semibold transition-colors ${allActive ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">Everyone — Full Team</button>`;
-        state.members.forEach(m => {
-          const active = state.filterMemberId === m.id;
-          const avatarColor = AVATAR_COLORS[m.colorIdx % AVATAR_COLORS.length];
-          html += `<button type="button" data-member-chip="${m.id}" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border text-xs font-semibold transition-colors ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}"><span class="w-5 h-5 rounded-full ${avatarColor} text-[9px] font-bold flex items-center justify-center shrink-0">${escapeHTML(getInitials(m.name))}</span>${escapeHTML(m.name)}</button>`;
-        });
-        wrap.innerHTML = html;
-        wrap.querySelectorAll('[data-member-chip]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.filterMemberId = btn.getAttribute('data-member-chip');
-            const sel = document.getElementById('filter-member'); if (sel) sel.value = state.filterMemberId;
-            refreshAll();
-          });
-        });
-      }
-
-      function renderPersonBanner() {
-        const banner = document.getElementById('person-banner');
-        if (!banner) return;
-        if (state.filterMemberId === 'all') { banner.classList.add('hidden'); banner.innerHTML=''; return; }
-        const member = state.members.find(m => m.id === state.filterMemberId);
-        if (!member) { banner.classList.add('hidden'); return; }
-        const range = getVisibleDateRange();
-        const startISO = toISODate(range.days[0]); const endISO = toISODate(range.days[range.days.length-1]);
-        const shifts = state.shifts.filter(s => s.memberId === member.id && s.date >= startISO && s.date <= endISO).sort((a,b)=> a.date===b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date));
-        const totalHrs = Math.round(shifts.reduce((sum,s)=> sum + calculateDurationHours(s.start,s.end), 0) * 10) / 10;
-        const avatarColor = AVATAR_COLORS[member.colorIdx % AVATAR_COLORS.length];
-        const list = shifts.length ? shifts.map(s => {
-          const d = parseISODate(s.date);
-          const dayLabel = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
-          const typeLabel = (SHIFT_TYPES[s.type] || SHIFT_TYPES.morning).label;
-          return `<div class="flex items-center justify-between gap-3 bg-white/10 rounded-lg px-3 py-2"><span class="text-xs font-medium">${dayLabel}</span><span class="text-xs font-bold whitespace-nowrap">${formatRangeShort(s.start, s.end)}</span><span class="text-[11px] opacity-75 hidden sm:inline">${typeLabel}${s.notes ? ' — ' + escapeHTML(s.notes) : ''}</span></div>`;
-        }).join('') : '<p class="text-xs opacity-75">No shifts for this person in the period you are viewing. Add one with Add Shift.</p>';
-        banner.innerHTML = `
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-10 h-10 rounded-full ${avatarColor} text-sm font-bold flex items-center justify-center shrink-0">${escapeHTML(getInitials(member.name))}</span>
-              <div class="min-w-0">
-                <div class="text-base font-bold truncate">${escapeHTML(member.name)}</div>
-                <div class="text-xs opacity-75 truncate">${escapeHTML(member.role || 'Team Member')} &middot; Individual calendar — only their shifts below</div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-base font-bold">${totalHrs}h</div>
-              <div class="text-[11px] opacity-75">${shifts.length} shift${shifts.length===1?'':'s'} in view</div>
-            </div>
-          </div>
-          <div class="space-y-1.5">${list}</div>
-          <button type="button" id="btn-back-everyone" class="mt-3 px-3 py-1.5 text-xs font-semibold bg-white text-slate-900 rounded-lg">← Back to Everyone</button>
-        `;
-        banner.classList.remove('hidden');
-        const back = document.getElementById('btn-back-everyone');
-        if (back) back.addEventListener('click', () => { state.filterMemberId='all'; const sel=document.getElementById('filter-member'); if(sel) sel.value='all'; refreshAll(); });
-      }
-
-      function refreshAll() {
-        saveState();
-        renderPeriodLabel();
-        renderMemberSelects();
-        renderMemberChips();
-        renderPersonBanner();
-        renderCalendar();
-        renderSummarySidebar();
-      }
-
-      // --- Modal Controls ---
-      const shiftModal = document.getElementById('shift-modal');
-      const shiftForm = document.getElementById('shift-form');
-
-      function updateDurationPreview() {
-        const start = document.getElementById('shift-start').value;
-        const end = document.getElementById('shift-end').value;
-        const hrs = calculateDurationHours(start, end);
-        document.getElementById('shift-duration-preview').textContent = `${hrs.toFixed(1)} hrs`;
-      }
-
-      function openShiftModal({ shift = null, defaultDate = null } = {}) {
-        if (state.members.length === 0) {
-          showToast('Add at least one team member first.', 'error');
-          openTeamModal();
-          return;
-        }
-
-        const titleEl = document.getElementById('shift-modal-title');
-        const deleteBtn = document.getElementById('btn-delete-shift');
-        const idInput = document.getElementById('shift-id');
-        const memberInput = document.getElementById('shift-member');
-        const dateInput = document.getElementById('shift-date');
-        const typeInput = document.getElementById('shift-type');
-        const startInput = document.getElementById('shift-start');
-        const endInput = document.getElementById('shift-end');
-        const notesInput = document.getElementById('shift-notes');
-
-        if (shift) {
-          titleEl.textContent = 'Edit Shift';
-          idInput.value = shift.id;
-          memberInput.value = shift.memberId;
-          dateInput.value = shift.date;
-          typeInput.value = shift.type;
-          startInput.value = shift.start;
-          endInput.value = shift.end;
-          notesInput.value = shift.notes || '';
-          deleteBtn.classList.remove('hidden');
-          document.getElementById('repeat-section').classList.add('hidden');
-        } else {
-          titleEl.textContent = 'Add Shift';
-          idInput.value = '';
-          memberInput.value = state.filterMemberId !== 'all' ? state.filterMemberId : state.members[0].id;
-          dateInput.value = defaultDate || toISODate(state.currentDate);
-          typeInput.value = 'custom';
-          startInput.value = SHIFT_TYPES.custom.defaultStart;
-          endInput.value = SHIFT_TYPES.custom.defaultEnd;
-          notesInput.value = '';
-          deleteBtn.classList.add('hidden');
-          document.getElementById('repeat-section').classList.remove('hidden');
-          const repCb = document.getElementById('shift-repeat'); repCb.checked = false;
-          document.getElementById('repeat-options').classList.add('hidden');
-          const startD = parseISODate(dateInput.value || toISODate(new Date()));
-          document.querySelectorAll('.repeat-day').forEach(cb => { cb.checked = Number(cb.value) === startD.getDay(); });
-        }
-
-        updateDurationPreview();
-        shiftModal.classList.remove('hidden');
-        lucide.createIcons({ root: shiftModal });
-      }
-
-      function closeShiftModal() {
-        shiftModal.classList.add('hidden');
-      }
-
-      const teamModal = document.getElementById('team-modal');
-      function openTeamModal() {
-        renderTeamManagementList();
-        teamModal.classList.remove('hidden');
-        lucide.createIcons({ root: teamModal });
-      }
-
-      function closeTeamModal() {
-        teamModal.classList.add('hidden');
-      }
-
-      // --- Export & Clipboard Functionality ---
-      function copyScheduleSummary() {
-        const range = getVisibleDateRange();
-        const startISO = toISODate(range.start);
-        const endISO = toISODate(range.end);
-        const shifts = getFilteredShifts(startISO, endISO).sort((a, b) => {
-          if (a.date !== b.date) return a.date.localeCompare(b.date);
-          return a.start.localeCompare(b.start);
-        });
-
-        const periodTitle = document.getElementById('current-period-label').textContent;
-        const lines = [`TEAM SHIFT SCHEDULE (${periodTitle})`, '----------------------------------------'];
-
-        if (shifts.length === 0) {
-          lines.push('No shifts scheduled for this period.');
-        } else {
-          let currentDay = '';
-          shifts.forEach(s => {
-            if (s.date !== currentDay) {
-              currentDay = s.date;
-              const dObj = parseISODate(s.date);
-              const dayHeader = dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-              lines.push(`\n${dayHeader}:`);
-            }
-            const member = state.members.find(m => m.id === s.memberId);
-            const mName = member ? member.name : 'Unassigned';
-            const typeLabel = SHIFT_TYPES[s.type]?.label || s.type;
-            const notePart = s.notes ? ` — ${s.notes}` : '';
-            lines.push(`  • ${mName} | ${typeLabel} (${s.start}–${s.end})${notePart}`);
-          });
-        }
-
-        const textToCopy = lines.join('\n');
-        const helper = document.getElementById('clipboard-helper');
-        helper.value = textToCopy;
-        helper.select();
-        helper.setSelectionRange(0, 99999);
-
-        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(textToCopy).then(()=>showToast('Schedule summary copied to clipboard.', 'success')).catch(()=>{ try{document.execCommand('copy'); showToast('Schedule summary copied to clipboard.', 'success');}catch(e){showToast('Unable to copy schedule.', 'error');} }); } else { try { document.execCommand('copy'); showToast('Schedule summary copied to clipboard.', 'success'); } catch (err) { showToast('Unable to copy schedule.', 'error'); } }
-      }
-
-      function downloadScheduleCSV() {
-        const range = getVisibleDateRange();
-        const startISO = toISODate(range.start);
-        const endISO = toISODate(range.end);
-        const shifts = getFilteredShifts(startISO, endISO).sort((a, b) => a.date.localeCompare(b.date));
-
-        const headers = ['Date', 'Day', 'Team Member', 'Role', 'Shift Type', 'Start Time', 'End Time', 'Hours', 'Notes'];
-        const rows = [headers.join(',')];
-
-        shifts.forEach(s => {
-          const member = state.members.find(m => m.id === s.memberId) || { name: 'Unassigned', role: '' };
-          const dayName = parseISODate(s.date).toLocaleDateString('en-US', { weekday: 'short' });
-          const hrs = calculateDurationHours(s.start, s.end);
-          const escapeCSV = val => `"${String(val || '').replace(/"/g, '""')}"`;
-
-          rows.push([
-            escapeCSV(s.date),
-            escapeCSV(dayName),
-            escapeCSV(member.name),
-            escapeCSV(member.role),
-            escapeCSV(SHIFT_TYPES[s.type]?.label || s.type),
-            escapeCSV(s.start),
-            escapeCSV(s.end),
-            hrs,
-            escapeCSV(s.notes)
-          ].join(','));
-        });
-
-        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `team-shifts-${startISO}-to-${endISO}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        showToast('CSV schedule downloaded.', 'success');
-      }
-
-      function duplicatePreviousWeek() {
-        const currentStart = getStartOfWeek(state.currentDate);
-        const prevStart = addDays(currentStart, -7);
-        const prevEnd = addDays(prevStart, 6);
-
-        const prevStartISO = toISODate(prevStart);
-        const prevEndISO = toISODate(prevEnd);
-
-        const prevShifts = state.shifts.filter(s => s.date >= prevStartISO && s.date <= prevEndISO);
-        if (prevShifts.length === 0) {
-          showToast('No shifts found in the previous week to copy.', 'error');
-          return;
-        }
-
-        let addedCount = 0;
-        prevShifts.forEach(s => {
-          const newDate = toISODate(addDays(parseISODate(s.date), 7));
-          // Avoid exact duplicates for same member, date, and start time
-          const exists = state.shifts.some(
-            existing => existing.memberId === s.memberId && existing.date === newDate && existing.start === s.start
-          );
-          if (!exists) {
-            state.shifts.push({
-              id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-              memberId: s.memberId,
-              date: newDate,
-              type: s.type,
-              start: s.start,
-              end: s.end,
-              notes: s.notes
-            });
-            addedCount++;
-          }
-        });
-
-        if (addedCount > 0) {
-          refreshAll();
-          showToast(`Copied ${addedCount} shift${addedCount === 1 ? '' : 's'} from previous week.`, 'success');
-        } else {
-          showToast('All shifts from previous week already exist here.', 'neutral');
-        }
-      }
-
-      // --- Event Listeners ---
-      document.addEventListener('DOMContentLoaded', () => {
-        // Navigation Controls
-        document.getElementById('btn-prev-period').addEventListener('click', () => {
-          if (state.viewMode === 'week') {
-            state.currentDate = addDays(state.currentDate, -7);
-          } else {
-            state.currentDate = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth() - 1, 1);
-          }
-          refreshAll();
-        });
-
-        document.getElementById('btn-next-period').addEventListener('click', () => {
-          if (state.viewMode === 'week') {
-            state.currentDate = addDays(state.currentDate, 7);
-          } else {
-            state.currentDate = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth() + 1, 1);
-          }
-          refreshAll();
-        });
-
-        document.getElementById('btn-today').addEventListener('click', () => {
-          const now = new Date();
-          state.currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          refreshAll();
-        });
-
-        // View Switcher
-        const btnWeek = document.getElementById('view-week');
-        const btnMonth = document.getElementById('view-month');
-
-        btnWeek.addEventListener('click', () => {
-          state.viewMode = 'week';
-          btnWeek.className = 'px-3 py-1 text-xs font-medium rounded-md transition-all bg-white text-slate-900 shadow-xs';
-          btnMonth.className = 'px-3 py-1 text-xs font-medium rounded-md transition-all text-slate-600 hover:text-slate-900';
-          refreshAll();
-        });
-
-        btnMonth.addEventListener('click', () => {
-          state.viewMode = 'month';
-          btnMonth.className = 'px-3 py-1 text-xs font-medium rounded-md transition-all bg-white text-slate-900 shadow-xs';
-          btnWeek.className = 'px-3 py-1 text-xs font-medium rounded-md transition-all text-slate-600 hover:text-slate-900';
-          refreshAll();
-        });
-
-        // Filters
-        document.getElementById('filter-member').addEventListener('change', e => {
-          state.filterMemberId = e.target.value;
-          refreshAll();
-        });
-
-        document.getElementById('filter-type').addEventListener('change', e => {
-          state.filterShiftType = e.target.value;
-          refreshAll();
-        });
-
-        // Calendar Grid Delegation (Click day cell, quick add button, or edit shift card)
-        document.getElementById('calendar-container').addEventListener('click', e => {
-          const editTarget = e.target.closest('[data-action="edit-shift"]');
-          if (editTarget) {
-            e.stopPropagation();
-            const shiftId = editTarget.getAttribute('data-shift-id');
-            const shift = state.shifts.find(s => s.id === shiftId);
-            if (shift) openShiftModal({ shift });
-            return;
-          }
-
-          const quickAddTarget = e.target.closest('[data-action="quick-add"]');
-          if (quickAddTarget) {
-            e.stopPropagation();
-            const dateStr = quickAddTarget.getAttribute('data-date');
-            openShiftModal({ defaultDate: dateStr });
-            return;
-          }
-
-          const cellTarget = e.target.closest('[data-action="cell-click"]');
-          if (cellTarget) {
-            const dateStr = cellTarget.getAttribute('data-date');
-            openShiftModal({ defaultDate: dateStr });
-          }
-        });
-
-        // Top Header Actions
-        document.getElementById('btn-add-shift').addEventListener('click', () => openShiftModal());
-        document.getElementById('btn-manage-team').addEventListener('click', openTeamModal);
-        document.getElementById('btn-duplicate-prev-week').addEventListener('click', duplicatePreviousWeek);
-
-        // Export Dropdown Toggle
-        const exportBtn = document.getElementById('btn-export-menu');
-        const exportMenu = document.getElementById('export-dropdown');
-
-        exportBtn.addEventListener('click', e => {
-          e.stopPropagation();
-          exportMenu.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', e => {
-          if (!document.getElementById('export-dropdown-container').contains(e.target)) {
-            exportMenu.classList.add('hidden');
-          }
-        });
-
-        document.getElementById('btn-copy-summary').addEventListener('click', () => {
-          exportMenu.classList.add('hidden');
-          copyScheduleSummary();
-        });
-
-        document.getElementById('btn-download-csv').addEventListener('click', () => {
-          exportMenu.classList.add('hidden');
-          downloadScheduleCSV();
-        });
-
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-          exportMenu.classList.add('hidden');
-          const blob = new Blob([JSON.stringify({members: state.members, shifts: state.shifts}, null, 2)], {type:'application/json'});
-          const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ticts-backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-          showToast('Backup downloaded — share this file with the team.', 'success');
-        });
-        document.getElementById('btn-import-json').addEventListener('click', () => { exportMenu.classList.add('hidden'); document.getElementById('import-file').click(); });
-        document.getElementById('import-file').addEventListener('change', (e) => {
-          const f=e.target.files[0]; if(!f) return;
-          f.text().then(txt=>{ try{ const d=JSON.parse(txt); if(!Array.isArray(d.members)||!Array.isArray(d.shifts)) throw 0; state.members=d.members; state.shifts=d.shifts; saveState(); refreshAll(); showToast('Backup restored.', 'success'); }catch(err){ showToast('That backup file is not valid.', 'error'); } });
-          e.target.value='';
-        });
-        document.getElementById('btn-reset-demo').addEventListener('click', () => {
-          exportMenu.classList.add('hidden');
-          if (confirm('Clear ALL team members and shifts? This cannot be undone. Download a Backup first if you need it.')) { state.members=[]; state.shifts=[]; saveState(); refreshAll(); showToast('All data cleared. Add your team to start.', 'neutral'); }
-        });
-
-        // Shift Modal Interactions
-        document.getElementById('shift-type').addEventListener('change', e => {
-          const preset = SHIFT_TYPES[e.target.value];
-          if (preset) {
-            document.getElementById('shift-start').value = preset.defaultStart;
-            document.getElementById('shift-end').value = preset.defaultEnd;
-            updateDurationPreview();
-          }
-        });
-
-        document.getElementById('shift-start').addEventListener('input', updateDurationPreview);
-        document.getElementById('shift-end').addEventListener('input', updateDurationPreview);
-
-        document.getElementById('btn-close-shift-modal').addEventListener('click', closeShiftModal);
-        document.getElementById('btn-cancel-shift').addEventListener('click', closeShiftModal);
-        document.getElementById('shift-modal-backdrop').addEventListener('click', closeShiftModal);
-
-        shiftForm.addEventListener('submit', e => {
-          e.preventDefault();
-          const id = document.getElementById('shift-id').value;
-          const payload = {
-            memberId: document.getElementById('shift-member').value,
-            date: document.getElementById('shift-date').value,
-            type: document.getElementById('shift-type').value,
-            start: document.getElementById('shift-start').value,
-            end: document.getElementById('shift-end').value,
-            notes: document.getElementById('shift-notes').value.trim()
-          };
-
-          if (id) {
-            const idx = state.shifts.findIndex(s => s.id === id);
-            if (idx !== -1) {
-              state.shifts[idx] = { ...state.shifts[idx], ...payload };
-              showToast('Shift updated.', 'success');
-            }
-          } else if (document.getElementById('shift-repeat').checked) {
-            const days = Array.from(document.querySelectorAll('.repeat-day:checked')).map(cb => Number(cb.value));
-            const weeks = Number(document.getElementById('shift-repeat-weeks').value || 4);
-            if (days.length === 0) { showToast('Pick at least one day to repeat on.', 'error'); return; }
-            const startDate = parseISODate(payload.date);
-            let added = 0, skipped = 0;
-            for (let d = 0; d < weeks * 7; d++) {
-              const cur = addDays(startDate, d);
-              if (!days.includes(cur.getDay())) continue;
-              const iso = toISODate(cur);
-              const exists = state.shifts.some(s => s.memberId === payload.memberId && s.date === iso && s.start === payload.start);
-              if (exists) { skipped++; continue; }
-              state.shifts.push({ id: 's_' + Date.now() + '_' + added + '_' + Math.random().toString(36).slice(2,6), ...payload, date: iso });
-              added++;
-            }
-            showToast(added + ' shifts created' + (skipped ? ' (' + skipped + ' duplicates skipped)' : '') + '.', 'success');
-          } else {
-            state.shifts.push({
-              id: 's_' + Date.now(),
-              ...payload
-            });
-            showToast('Shift scheduled.', 'success');
-          }
-
-          closeShiftModal();
-          refreshAll();
-        });
-
-        document.getElementById('btn-delete-shift').addEventListener('click', () => {
-          const id = document.getElementById('shift-id').value;
-          if (!id) return;
-          state.shifts = state.shifts.filter(s => s.id !== id);
-          closeShiftModal();
-          refreshAll();
-          showToast('Shift removed.', 'neutral');
-        });
-
-        // Team Management Modal Interactions
-        document.getElementById('btn-close-team-modal').addEventListener('click', closeTeamModal);
-        document.getElementById('btn-done-team').addEventListener('click', closeTeamModal);
-        document.getElementById('team-modal-backdrop').addEventListener('click', closeTeamModal);
-
-        document.getElementById('add-member-form').addEventListener('submit', e => {
-          e.preventDefault();
-          const nameInput = document.getElementById('new-member-name');
-          const roleInput = document.getElementById('new-member-role');
-          const name = nameInput.value.trim();
-          const role = roleInput.value.trim();
-          if (!name) return;
-
-          state.members.push({
-            id: 'm_' + Date.now(),
-            name,
-            role: role || 'Team Member',
-            colorIdx: state.members.length % AVATAR_COLORS.length
-          });
-
-          nameInput.value = '';
-          roleInput.value = '';
-          renderTeamManagementList();
-          refreshAll();
-          showToast(`${name} added to team.`, 'success');
-        });
-
-        document.getElementById('team-management-list').addEventListener('click', e => {
-          const removeBtn = e.target.closest('[data-action="remove-member"]');
-          if (!removeBtn) return;
-          const memberId = removeBtn.getAttribute('data-member-id');
-          state.members = state.members.filter(m => m.id !== memberId);
-          state.shifts = state.shifts.filter(s => s.memberId !== memberId);
-          renderTeamManagementList();
-          refreshAll();
-          showToast('Team member removed.', 'neutral');
-        });
-
-        document.getElementById('shift-repeat').addEventListener('change', e => {
-          document.getElementById('repeat-options').classList.toggle('hidden', !e.target.checked);
-        });
-        document.querySelectorAll('[data-repeat-preset]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const preset = btn.getAttribute('data-repeat-preset');
-            document.querySelectorAll('.repeat-day').forEach(cb => {
-              const v = Number(cb.value);
-              cb.checked = preset === 'all' ? true : preset === 'clear' ? false : (v >= 1 && v <= 5);
-            });
-          });
-        });
-
-        // Initialize Icons & Initial Render
-        lucide.createIcons();
-        refreshAll();
-      });
-    })();
-  </script>
+  <div class="card p-4 sm:p-5 mb-4">
+    <h3 class="text-sm font-extrabold mb-3">${esc(m.name.split(' ')[0])}'s Week — day by day</h3>
+    <div class="space-y-2">${ds.map((d,i)=>{const list=shiftsAll.filter(s=>s.memberId===m.id&&s.date===iso(d));return `<div class="flex items-center gap-3 border border-slate-100 rounded-xl px-3 py-2.5 ${list.length?'bg-slate-50':'bg-white'}"><span class="w-14 shrink-0 text-xs font-extrabold">${DAYNAMES[i]} ${d.getDate()}</span>${list.length?list.map(s=>`<span data-edit="${s.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold cursor-pointer">${rangeFmt(s.start,s.end)} · ${dur(s.start,s.end)}h</span>`).join(''):'<span class="text-[11px] text-slate-400 font-medium">Off — no shift</span>'}</div>`}).join('')}</div>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <h3 class="text-sm font-extrabold mb-3">Upcoming Shifts</h3>
+    ${future.length?`<div class="space-y-1.5">${future.map(s=>{const d=parseIso(s.date);return `<div data-edit="${s.id}" class="flex items-center justify-between gap-2 border border-slate-100 rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50"><span class="text-xs font-bold">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><span class="text-xs font-extrabold">${rangeFmt(s.start,s.end)}</span><span class="text-[11px] text-slate-400">${(TYPES[s.type]||TYPES.custom).label}</span></div>`}).join('')}</div>`:'<p class="text-xs text-slate-400">No upcoming shifts scheduled.</p>'}
+  </div>`;
+  bindCards(detail);
+  const addBtn=document.getElementById('btn-add-for');if(addBtn)addBtn.addEventListener('click',()=>openShift(null,null,m.id));
+}
+
+/* Modal */
+const modal=document.getElementById('shift-modal');
+function updDur(){document.getElementById('f-duration').textContent=dur(document.getElementById('f-start').value||'12:00',document.getElementById('f-end').value||'17:00')+' hrs'}
+function openShift(shift,defaultDate,defaultMember){
+  if(!state.members.length){toast('Add a team member first');openTeam();return}
+  const sel=document.getElementById('f-member');sel.innerHTML=state.members.map(m=>`<option value="${m.id}">${esc(m.name)}${m.role?' ('+esc(m.role)+')':''}</option>`).join('');
+  document.getElementById('shift-title').textContent=shift?'Edit Shift':'Add Shift';
+  document.getElementById('f-id').value=shift?shift.id:'';
+  sel.value=shift?shift.memberId:(defaultMember||state.selectedMember&&state.view==='person'?state.selectedMember:state.members[0].id);
+  if(state.view==='person'&&state.selectedMember&&!shift&&!defaultMember)sel.value=state.selectedMember;
+  document.getElementById('f-date').value=shift?shift.date:(defaultDate||iso(new Date()));
+  document.getElementById('f-type').value=shift?shift.type:'custom';
+  document.getElementById('f-start').value=shift?shift.start:'12:00';
+  document.getElementById('f-end').value=shift?shift.end:'17:00';
+  document.getElementById('f-notes').value=shift?(shift.notes||''):'';
+  document.getElementById('btn-delete').classList.toggle('hidden',!shift);
+  document.getElementById('repeat-box').classList.toggle('hidden',!!shift);
+  document.getElementById('f-repeat').checked=false;document.getElementById('repeat-opts').classList.add('hidden');
+  const startD=parseIso(document.getElementById('f-date').value);
+  document.querySelectorAll('.repeat-day').forEach(cb=>cb.checked=Number(cb.value)===startD.getDay());
+  updDur();modal.classList.remove('hidden');
+}
+function closeShift(){modal.classList.add('hidden')}
+document.getElementById('shift-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=document.getElementById('f-id').value;
+  const payload={memberId:document.getElementById('f-member').value,date:document.getElementById('f-date').value,type:document.getElementById('f-type').value,start:document.getElementById('f-start').value,end:document.getElementById('f-end').value,notes:document.getElementById('f-notes').value.trim()};
+  if(!payload.date){toast('Pick a date');return}
+  if(id){const i=state.shifts.findIndex(s=>s.id===id);if(i>-1)state.shifts[i]={...state.shifts[i],...payload};toast('Shift updated')}
+  else if(document.getElementById('f-repeat').checked){
+    const days=Array.from(document.querySelectorAll('.repeat-day:checked')).map(cb=>Number(cb.value));
+    const weeks=Number(document.getElementById('f-weeks').value||4);
+    if(!days.length){toast('Pick at least one repeat day');return}
+    const startD=parseIso(payload.date);let added=0,skipped=0;
+    for(let d=0;d<weeks*7;d++){const cur=addDays(startD,d);if(!days.includes(cur.getDay()))continue;const dateIso=iso(cur);if(state.shifts.some(s=>s.memberId===payload.memberId&&s.date===dateIso&&s.start===payload.start)){skipped++;continue}state.shifts.push({id:'s_'+Date.now()+'_'+added+'_'+Math.random().toString(36).slice(2,6),...payload,date:dateIso});added++}
+    toast(added+' shifts created'+(skipped?' ('+skipped+' duplicates skipped)':''));
+  } else {state.shifts.push({id:'s_'+Date.now(),...payload});toast('Shift added')}
+  closeShift();render();
+});
+document.getElementById('btn-delete').addEventListener('click',()=>{const id=document.getElementById('f-id').value;state.shifts=state.shifts.filter(s=>s.id!==id);closeShift();render();toast('Shift deleted')});
+document.getElementById('f-type').addEventListener('change',e=>{const ty=TYPES[e.target.value];if(ty){document.getElementById('f-start').value=ty.start;document.getElementById('f-end').value=ty.end;updDur()}});
+['f-start','f-end'].forEach(id=>document.getElementById(id).addEventListener('input',updDur));
+document.getElementById('f-repeat').addEventListener('change',e=>document.getElementById('repeat-opts').classList.toggle('hidden',!e.target.checked));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.repeat-day').forEach(cb=>{const v=Number(cb.value);cb.checked=b.dataset.preset==='all'?true:b.dataset.preset==='clear'?false:(v>=1&&v<=5)})}));
+['btn-close-shift','btn-cancel','shift-backdrop'].forEach(id=>document.getElementById(id).addEventListener('click',closeShift));
+
+/* Team */
+const teamModal=document.getElementById('team-modal');
+function renderTeam(){document.getElementById('team-list').innerHTML=state.members.length?state.members.map(m=>`<div class="px-3.5 py-2.5 flex items-center gap-2.5"><span class="w-7 h-7 rounded-full ${COLORS[m.colorIdx%COLORS.length]} text-[10px] font-extrabold flex items-center justify-center shrink-0">${esc(initials(m.name))}</span><div class="flex-1 min-w-0"><div class="text-sm font-bold truncate">${esc(m.name)}</div><div class="text-[11px] text-slate-400 truncate">${esc(m.role||'Team Member')}</div></div><button type="button" data-remove="${m.id}" class="text-slate-300 hover:text-rose-600 font-bold px-1">✕</button></div>`).join(''):'<p class="p-4 text-xs text-slate-400 text-center">No team members yet.</p>';
+  document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{state.members=state.members.filter(m=>m.id!==b.dataset.remove);state.shifts=state.shifts.filter(s=>s.memberId!==b.dataset.remove);renderTeam();render()}))}
+function openTeam(){renderTeam();teamModal.classList.remove('hidden')}
+function closeTeam(){teamModal.classList.add('hidden')}
+document.getElementById('add-member-form').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('new-name').value.trim();if(!name)return;state.members.push({id:'m_'+Date.now(),name,role:document.getElementById('new-role').value.trim()||'Team Member',colorIdx:state.members.length%COLORS.length});document.getElementById('new-name').value='';document.getElementById('new-role').value='';renderTeam();render();toast(name+' added')});
+['btn-close-team','btn-done-team','team-backdrop'].forEach(id=>document.getElementById(id).addEventListener('click',closeTeam));
+document.getElementById('btn-team').addEventListener('click',openTeam);
+
+/* Nav + views */
+document.querySelectorAll('.view-tab').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;render()}));
+document.getElementById('btn-prev').addEventListener('click',()=>{state.weekStart=addDays(state.weekStart,-7);render()});
+document.getElementById('btn-next').addEventListener('click',()=>{state.weekStart=addDays(state.weekStart,7);render()});
+document.getElementById('btn-today').addEventListener('click',()=>{state.weekStart=monday(new Date());render()});
+document.getElementById('btn-add').addEventListener('click',()=>openShift(null));
+
+/* Export */
+const exportMenu=document.getElementById('export-menu');
+document.getElementById('btn-export').addEventListener('click',e=>{e.stopPropagation();exportMenu.classList.toggle('hidden')});
+document.addEventListener('click',()=>exportMenu.classList.add('hidden'));
+function weekSummaryText(){const shifts=weekShifts().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));const ds=weekDays();const lines=['TICTS — WEEKLY STAFF SCHEDULE ('+ds[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+ds[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+')','STAFF HOURS: '+state.members.map(m=>m.name+' '+statsFor(m.id,weekShifts()).hours+'h').join(' · '),''];let cur='';shifts.forEach(s=>{if(s.date!==cur){cur=s.date;lines.push(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+':')}lines.push('  • '+memberById(s.memberId).name+' | '+rangeFmt(s.start,s.end)+(s.notes?' — '+s.notes:''))});if(!shifts.length)lines.push('No shifts this week.');return lines.join('\n')}
+exportMenu.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click',()=>{
+  const action=b.dataset.export;exportMenu.classList.add('hidden');
+  if(action==='copy'){const txt=weekSummaryText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(()=>toast('Weekly summary copied'))}else{toast('Copy not available here — use Download CSV')}}
+  if(action==='csv'){const rows=[['Date','Day','Member','Role','Type','Start','End','Hours','Notes'].join(',')];weekShifts().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{const m=memberById(s.memberId);const q=v=>'"'+String(v||'').replace(/"/g,'""')+'"';rows.push([q(s.date),q(parseIso(s.date).toLocaleDateString('en-US',{weekday:'short'})),q(m.name),q(m.role),q((TYPES[s.type]||TYPES.custom).label),q(s.start),q(s.end),dur(s.start,s.end),q(s.notes)].join(','))});download(new Blob([rows.join('\n')],{type:'text/csv'}),'ticts-week.csv');toast('CSV downloaded')}
+  if(action==='json'){download(new Blob([JSON.stringify({members:state.members,shifts:state.shifts},null,2)],{type:'application/json'}),'ticts-backup.json');toast('Backup downloaded — share it with the team')}
+  if(action==='import'){document.getElementById('import-file').click()}
+  if(action==='reset-seed'){if(confirm('Reset to the manager\u2019s schedule? This replaces all current team members and shifts with Ary / Noorani / Alam\u2019s confirmed patterns (4 weeks) plus Ehsan, Aiman & Reyan as to-confirm.')){const s=seedData();state.members=s.members;state.shifts=s.shifts;state.selectedMember='m_ary';state.weekStart=monday(new Date());render();toast('Manager\u2019s schedule loaded')}}
+  if(action==='clear'){if(confirm('Clear ALL members and shifts? This cannot be undone.')){state.members=[];state.shifts=[];state.selectedMember=null;render();toast('Cleared')}}
+}));
+function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+document.getElementById('import-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(!Array.isArray(d.members)||!Array.isArray(d.shifts))throw 0;state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;render();toast('Backup restored')}catch(err){toast('That backup file is not valid')}});e.target.value=''});
+
+render();
+})();
+</script>
 </body>
 </html>
