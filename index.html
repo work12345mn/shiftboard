@@ -39,6 +39,7 @@
         <button data-export="clear" class="w-full text-left px-4 py-2.5 hover:bg-rose-50 font-medium text-rose-600 border-t border-slate-100">Clear Everything</button>
       </div>
     </div>
+    <button id="btn-ghsave" class="px-3 py-2 text-xs sm:text-sm font-bold bg-emerald-500 text-white rounded-lg hover:bg-emerald-400">☁ Save to GitHub</button>
     <button id="btn-add" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-white text-slate-900 rounded-lg hover:bg-slate-200">+ Add Shift</button>
   </div>
   <!-- VIEW TABS -->
@@ -58,7 +59,7 @@
       <button id="btn-next" class="px-3 py-1.5 text-sm font-bold hover:bg-white rounded-md">›</button>
     </div>
     <h2 id="week-label" class="text-sm sm:text-base font-extrabold tracking-tight"></h2>
-    <span id="save-note" class="ml-auto text-[11px] text-slate-400">✓ Auto-saved on this device</span>
+    <span id="save-note" class="ml-auto text-[11px] text-slate-400">✓ Auto-saved on this device · <span id="shared-status" class="font-bold text-slate-500">Shared: checking GitHub…</span></span>
   </div>
 
   <!-- OVERVIEW -->
@@ -246,8 +247,10 @@ function seedData(){
   return{members,shifts};
 }
 let state={view:'overview',weekStart:monday(new Date()),selectedMember:null,members:[],shifts:[]};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({members:state.members,shifts:state.shifts}))}catch(e){}}
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.members)&&Array.isArray(d.shifts)){state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;return}}}catch(e){} const s=seedData();state.members=s.members;state.shifts=s.shifts;state.selectedMember='m_ary';save()}
+let sharedSavedAt=0; let localSavedAt=0;
+function save(){localSavedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({members:state.members,shifts:state.shifts,savedAt:localSavedAt}))}catch(e){} updateSharedStatus()}
+function updateSharedStatus(){const el=document.getElementById('shared-status');if(!el)return; if(sharedSavedAt&&localSavedAt<=sharedSavedAt){el.textContent='Shared: ✓ saved in GitHub for everyone';el.className='font-bold text-emerald-600'}else if(sharedSavedAt){el.textContent='Shared: changes not saved to GitHub yet — tap ☁ Save to GitHub';el.className='font-bold text-amber-600'}else{el.textContent='Shared: no GitHub copy yet — tap ☁ Save to GitHub';el.className='font-bold text-amber-600'}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.members)&&Array.isArray(d.shifts)){state.members=d.members;state.shifts=d.shifts;localSavedAt=d.savedAt||0;state.selectedMember=state.members[0]?state.members[0].id:null;return}}}catch(e){} const s=seedData();state.members=s.members;state.shifts=s.shifts;state.selectedMember='m_ary';save()}
 load();
 
 function weekDays(){return Array.from({length:7},(_,i)=>addDays(state.weekStart,i))}
@@ -445,7 +448,49 @@ exportMenu.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('clic
 function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 document.getElementById('import-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(!Array.isArray(d.members)||!Array.isArray(d.shifts))throw 0;state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;render();toast('Backup restored')}catch(err){toast('That backup file is not valid')}});e.target.value=''});
 
+/* --- Shared data in GitHub (data.json in work12345mn/ticts) --- */
+function b64encode(str){return btoa(unescape(encodeURIComponent(str)))}
+function b64decode(b64){return decodeURIComponent(escape(atob(String(b64).replace(/\n/g,''))))}
+async function loadShared(){
+  try{
+    const res=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok){updateSharedStatus();return}
+    const d=await res.json();
+    if(!Array.isArray(d.members)||!Array.isArray(d.shifts))return;
+    sharedSavedAt=d.savedAt||0;
+    if(sharedSavedAt>=localSavedAt){state.members=d.members;state.shifts=d.shifts;state.selectedMember=state.members[0]?state.members[0].id:null;localSavedAt=sharedSavedAt;try{localStorage.setItem(KEY,JSON.stringify({members:state.members,shifts:state.shifts,savedAt:localSavedAt}))}catch(e){} render(); toast('Loaded the shared schedule from GitHub')}
+    updateSharedStatus();
+  }catch(e){updateSharedStatus()}
+}
+async function saveToGitHub(){
+  const TOKEN_KEY='ticts-gh-token';
+  let token=''; try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
+  if(!token){
+    token=prompt('Paste the manager GitHub token for TICTS (it stays ONLY on this device, never in the code or the site).\n\nNo token yet? Create one: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → only the ticts repo → Contents: Read and write.');
+    if(!token)return;
+    token=token.trim(); try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}
+  }
+  const payload={members:state.members,shifts:state.shifts,savedAt:Date.now()};
+  const api='https://api.github.com/repos/work12345mn/ticts/contents/data.json';
+  const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'};
+  toast('Saving to GitHub…');
+  try{
+    let sha=null;
+    const getRes=await fetch(api,{headers});
+    if(getRes.status===401||getRes.status===403){try{localStorage.removeItem(TOKEN_KEY)}catch(e){} toast('That token was rejected — it was cleared, tap Save again to enter a new one'); return}
+    if(getRes.ok){const j=await getRes.json(); sha=j.sha}
+    const putRes=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:'Update TICTS schedule data',content:b64encode(JSON.stringify(payload,null,2)),sha:sha||undefined,branch:'main'})});
+    if(!putRes.ok){toast('GitHub save failed ('+putRes.status+') — check the token has Contents write on ticts'); return}
+    sharedSavedAt=payload.savedAt; localSavedAt=payload.savedAt;
+    try{localStorage.setItem(KEY,JSON.stringify(payload))}catch(e){}
+    updateSharedStatus();
+    toast('✓ Saved to GitHub — everyone opening TICTS now sees this schedule (give Pages ~1 min to refresh)');
+  }catch(e){toast('GitHub save failed — check your internet connection')}
+}
+document.getElementById('btn-ghsave').addEventListener('click',saveToGitHub);
+
 render();
+loadShared();
 })();
 </script>
 </body>
