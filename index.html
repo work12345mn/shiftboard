@@ -94,7 +94,15 @@
 
   <!-- EVERYONE -->
   <section id="view-everyone" class="hidden">
-    <div id="everyone-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5"></div>
+    <div class="flex items-center gap-2 mb-3 flex-wrap">
+      <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+        <button type="button" id="cal-mode-grid" class="px-3 py-1.5 text-xs font-bold rounded-md">🗓 Calendar Grid — like Google Calendar</button>
+        <button type="button" id="cal-mode-cards" class="px-3 py-1.5 text-xs font-bold rounded-md">▦ Day Cards</button>
+      </div>
+      <span class="text-[11px] text-slate-400">Time runs down the side · a shift's block is as tall as its hours · click an empty time slot to add a shift there · click a block to edit it</span>
+      <span id="member-legend" class="flex flex-wrap gap-2 ml-auto"></span>
+    </div>
+    <div id="everyone-grid"></div>
   </section>
 
   <!-- INDIVIDUAL -->
@@ -317,14 +325,76 @@ function shiftCard(s,compact){
   </div>`;
 }
 function bindCards(root){root.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();openShift(state.shifts.find(s=>s.id===el.dataset.edit))}))}
+const SOLID=['#334155','#0369a1','#047857','#b45309','#4338ca','#be123c'];
+const HOUR_PX=54;
+function mins(t){const[a,b]=t.split(':').map(Number);return a*60+b}
+function timeGridHTML(days, shifts, single){
+  let startHour=8, endHour=19;
+  if(shifts.length){
+    const lo=Math.min(...shifts.map(s=>mins(s.start))), hi=Math.max(...shifts.map(s=>s.end<=s.start?mins(s.end)+1440:mins(s.end)));
+    startHour=Math.max(0,Math.floor(lo/60)-1); endHour=Math.min(24,Math.ceil(hi/60)+1);
+    if(endHour-startHour<6)endHour=Math.min(24,startHour+6);
+  }
+  const totalH=(endHour-startHour)*HOUR_PX;
+  const todayIso=iso(new Date());
+  let hoursHtml='';
+  for(let h=startHour;h<endHour;h++){const lab=h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM';hoursHtml+=`<div class="text-[10px] text-slate-400 font-semibold text-right pr-2" style="height:${HOUR_PX}px;transform:translateY(-6px)">${lab}</div>`}
+  const dayCols=days.map((d,i)=>{
+    const list=shifts.filter(s=>s.date===iso(d)).sort((a,b)=>a.start.localeCompare(b.start));
+    const laneEnds=[];const placed=list.map(s=>{const st=mins(s.start);let en=mins(s.end);if(en<=st)en+=1440;let lane=laneEnds.findIndex(x=>x<=st);if(lane===-1){lane=laneEnds.length;laneEnds.push(en)}else laneEnds[lane]=en;return{s,st,en,lane}});
+    const lanes=Math.max(1,laneEnds.length);
+    const blocks=placed.map(({s,st,en,lane})=>{
+      const m=memberById(s.memberId);const color=SOLID[m.colorIdx%SOLID.length];
+      const top=((st-startHour*60)/60)*HOUR_PX;const height=Math.max(26,((en-st)/60)*HOUR_PX-3);const w=100/lanes;
+      return `<div data-edit="${s.id}" title="${esc(m.name)} · ${rangeFmt(s.start,s.end)}" class="absolute rounded-lg text-white overflow-hidden cursor-pointer shadow-sm hover:brightness-125" style="top:${top}px;height:${height}px;left:calc(${lane*w}% + 2px);width:calc(${w}% - 4px);background:${color};padding:5px 6px">
+        ${single?'':`<div class="text-[11px] font-extrabold leading-tight truncate">${esc(m.name)}</div>`}
+        <div class="${single?'text-[11px] font-extrabold leading-tight truncate':'text-[10px] leading-tight opacity-95'}">${rangeFmt(s.start,s.end)}</div>
+        ${height>=72?`<div class="text-[10px] opacity-80 leading-tight mt-0.5">${(TYPES[s.type]||TYPES.custom).label} · ${dur(s.start,s.end)}h${s.notes?' · '+esc(s.notes):''}</div>`:''}
+      </div>`;
+    }).join('');
+    const isToday=iso(d)===todayIso;
+    return `<div class="relative border-l border-slate-200 grid-day cursor-pointer" data-grid-date="${iso(d)}" style="height:${totalH}px;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent ${HOUR_PX-1}px, #e8edf3 ${HOUR_PX-1}px, #e8edf3 ${HOUR_PX}px)">${blocks}${isToday?nowLineHTML(startHour,endHour):''}</div>`;
+  }).join('');
+  const header=days.map((d,i)=>{const isToday=iso(d)===todayIso;return `<div class="text-center py-1.5 ${isToday?'':''}"><div class="text-[10px] font-extrabold uppercase tracking-wider ${isToday?'text-sky-600':'text-slate-400'}">${DAYNAMES[i]}</div><div class="text-sm font-extrabold ${isToday?'bg-sky-600 text-white w-7 h-7 rounded-full inline-flex items-center justify-center':''}">${d.getDate()}</div></div>`}).join('');
+  return `<div class="card overflow-hidden"><div class="overflow-x-auto"><div style="min-width:760px">
+    <div class="grid border-b border-slate-200" style="grid-template-columns:52px repeat(7,1fr)"><div></div>${header}</div>
+    <div class="grid time-grid" data-start-hour="${startHour}" style="grid-template-columns:52px repeat(7,1fr)"><div>${hoursHtml}</div>${dayCols}</div>
+  </div></div></div>`;
+}
+function nowLineHTML(startHour,endHour){
+  const n=new Date();const cur=n.getHours()*60+n.getMinutes();if(cur<startHour*60||cur>endHour*60)return '';
+  const top=((cur-startHour*60)/60)*HOUR_PX;
+  return `<div class="absolute left-0 right-0 pointer-events-none" style="top:${top}px;height:2px;background:#ef4444"><span class="absolute rounded-full" style="width:9px;height:9px;background:#ef4444;left:-4px;top:-3.5px"></span></div>`;
+}
+function bindGrid(root){
+  bindCards(root);
+  root.querySelectorAll('[data-grid-date]').forEach(col=>{
+    col.addEventListener('click',e=>{
+      if(e.target.closest('[data-edit]'))return;
+      const grid=col.closest('.time-grid');const startHour=Number(grid?grid.dataset.startHour:8);
+      const rect=col.getBoundingClientRect();const y=e.clientY-rect.top;
+      let m=startHour*60+Math.floor((y/HOUR_PX)*60/30)*30; if(m<0)m=0; if(m>1380)m=1380;
+      const hh=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+      const memberHint=col.dataset.gridMember||null;
+      openShift(null,col.dataset.gridDate,memberHint,hh);
+    });
+  });
+}
+
 function renderEveryone(){
   const shifts=weekShifts();const ds=weekDays();const todayIso=iso(new Date());
   const wrap=document.getElementById('everyone-grid');
-  wrap.innerHTML=ds.map((d,i)=>{const list=shifts.filter(s=>s.date===iso(d)).sort((a,b)=>a.start.localeCompare(b.start));const isToday=iso(d)===todayIso;
-    return `<div class="card overflow-hidden flex flex-col min-h-[150px]" data-day="${iso(d)}">
+  const legend=document.getElementById('member-legend');
+  if(legend)legend.innerHTML=state.members.map(m2=>`<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500"><span class="w-2.5 h-2.5 rounded-full" style="background:${SOLID[m2.colorIdx%SOLID.length]}"></span>${esc(m2.name)}</span>`).join('');
+  const gridBtn=document.getElementById('cal-mode-grid'), cardsBtn=document.getElementById('cal-mode-cards');
+  const mode=state.calMode||'grid';
+  if(gridBtn&&cardsBtn){gridBtn.className='px-3 py-1.5 text-xs font-bold rounded-md '+(mode==='grid'?'bg-slate-900 text-white':'text-slate-600');cardsBtn.className='px-3 py-1.5 text-xs font-bold rounded-md '+(mode==='cards'?'bg-slate-900 text-white':'text-slate-600');gridBtn.onclick=()=>{state.calMode='grid';render()};cardsBtn.onclick=()=>{state.calMode='cards';render()}}
+  if(mode==='grid'){wrap.innerHTML=timeGridHTML(ds,shifts,false);bindGrid(wrap);return}
+  wrap.className='';wrap.innerHTML=`<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5">`+ds.map((d,i)=>{const list=shifts.filter(s=>s.date===iso(d)).sort((a,b)=>a.start.localeCompare(b.start));const isToday=iso(d)===todayIso;
+    return `<div class="card overflow-hidden flex flex-col min-h-[150px]">
       <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between ${isToday?'bg-slate-900 text-white':''}"><span class="text-[11px] font-extrabold uppercase tracking-wider ${isToday?'':'text-slate-400'}">${DAYNAMES[i]}</span><span class="text-sm font-extrabold ${isToday?'bg-white text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-xs':''}">${d.getDate()}</span></div>
       <div class="p-2 space-y-2 flex-1 cursor-pointer" data-add-day="${iso(d)}">${list.length?list.map(s=>shiftCard(s,false)).join(''):'<div class="h-full min-h-[60px] flex items-center justify-center text-[11px] text-slate-300 font-semibold">+ Add shift</div>'}</div>
-    </div>`}).join('');
+    </div>`}).join('')+`</div>`;
   bindCards(wrap);
   wrap.querySelectorAll('[data-add-day]').forEach(el=>el.addEventListener('click',()=>openShift(null,el.dataset.addDay)));
 }
@@ -356,6 +426,7 @@ function renderPerson(){
       <div class="bg-white/10 rounded-xl py-2.5"><div class="text-lg font-extrabold">${st.days}</div><div class="text-[10px] text-slate-300">Days worked</div></div>
     </div>
   </div>
+  <div class="mb-4"><h3 class="text-sm font-extrabold mb-2 px-1">${esc(m.name.split(' ')[0])}'s Calendar — like Google Calendar, only theirs</h3><div id="person-grid-wrap">${''}</div></div>
   <div class="card p-4 sm:p-5 mb-4">
     <h3 class="text-sm font-extrabold mb-3">${esc(m.name.split(' ')[0])}'s Week — day by day</h3>
     <div class="space-y-2">${ds.map((d,i)=>{const list=shiftsAll.filter(s=>s.memberId===m.id&&s.date===iso(d));return `<div class="flex items-center gap-3 border border-slate-100 rounded-xl px-3 py-2.5 ${list.length?'bg-slate-50':'bg-white'}"><span class="w-14 shrink-0 text-xs font-extrabold">${DAYNAMES[i]} ${d.getDate()}</span>${list.length?list.map(s=>`<span data-edit="${s.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold cursor-pointer">${rangeFmt(s.start,s.end)} · ${dur(s.start,s.end)}h</span>`).join(''):'<span class="text-[11px] text-slate-400 font-medium">Off — no shift</span>'}</div>`}).join('')}</div>
@@ -364,6 +435,8 @@ function renderPerson(){
     <h3 class="text-sm font-extrabold mb-3">Upcoming Shifts</h3>
     ${future.length?`<div class="space-y-1.5">${future.map(s=>{const d=parseIso(s.date);return `<div data-edit="${s.id}" class="flex items-center justify-between gap-2 border border-slate-100 rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50"><span class="text-xs font-bold">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><span class="text-xs font-extrabold">${rangeFmt(s.start,s.end)}</span><span class="text-[11px] text-slate-400">${(TYPES[s.type]||TYPES.custom).label}</span></div>`}).join('')}</div>`:'<p class="text-xs text-slate-400">No upcoming shifts scheduled.</p>'}
   </div>`;
+  const pgw=document.getElementById('person-grid-wrap');
+  if(pgw){pgw.innerHTML=timeGridHTML(ds, st.list, true); pgw.querySelectorAll('[data-grid-date]').forEach(c=>c.dataset.gridMember=m.id); bindGrid(pgw)}
   bindCards(detail);
   const addBtn=document.getElementById('btn-add-for');if(addBtn)addBtn.addEventListener('click',()=>openShift(null,null,m.id));
 }
@@ -371,7 +444,7 @@ function renderPerson(){
 /* Modal */
 const modal=document.getElementById('shift-modal');
 function updDur(){document.getElementById('f-duration').textContent=dur(document.getElementById('f-start').value||'12:00',document.getElementById('f-end').value||'17:00')+' hrs'}
-function openShift(shift,defaultDate,defaultMember){
+function openShift(shift,defaultDate,defaultMember,presetStart){
   if(!state.members.length){toast('Add a team member first');openTeam();return}
   const sel=document.getElementById('f-member');sel.innerHTML=state.members.map(m=>`<option value="${m.id}">${esc(m.name)}${m.role?' ('+esc(m.role)+')':''}</option>`).join('');
   document.getElementById('shift-title').textContent=shift?'Edit Shift':'Add Shift';
@@ -380,8 +453,8 @@ function openShift(shift,defaultDate,defaultMember){
   if(state.view==='person'&&state.selectedMember&&!shift&&!defaultMember)sel.value=state.selectedMember;
   document.getElementById('f-date').value=shift?shift.date:(defaultDate||iso(new Date()));
   document.getElementById('f-type').value=shift?shift.type:'custom';
-  document.getElementById('f-start').value=shift?shift.start:'12:00';
-  document.getElementById('f-end').value=shift?shift.end:'17:00';
+  document.getElementById('f-start').value=shift?shift.start:(presetStart||'12:00');
+  document.getElementById('f-end').value=shift?shift.end:(presetStart?(function(){const mm=mins(presetStart)+300;const cap=Math.min(mm,1439);return String(Math.floor(cap/60)).padStart(2,'0')+':'+String(cap%60).padStart(2,'0')})():'17:00');
   document.getElementById('f-notes').value=shift?(shift.notes||''):'';
   document.getElementById('btn-delete').classList.toggle('hidden',!shift);
   document.getElementById('repeat-box').classList.toggle('hidden',!!shift);
